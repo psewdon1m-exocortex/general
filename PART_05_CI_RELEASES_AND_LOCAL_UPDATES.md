@@ -578,6 +578,9 @@ component does not receive a misleading installed/healthy card. The chosen
 application remains visible throughout discovery, confirmation and job
 observation; an application version and a helper version are never interchanged.
 
+Kernel's browser-only Topology Map editor has its own Settings section under
+[section 34.7](#347-kernel-topology-map-editor-updates).
+
 If updates belong exclusively to an external package manager or administrator,
 name that mechanism and the last verified version. Explain why local Install
 is unavailable instead of simulating this workflow.
@@ -779,6 +782,44 @@ separately.
 The current request, backup and host-component sequences are mapped in
 [Service update mechanism](./service_update_mechanism.md). This implementation
 map does not replace the requirements in this Part.
+
+### 34.7 Kernel Topology Map Editor Updates
+
+Forge owns Scheme and ships its browser build as a versioned artifact of an
+immutable, qualified `forge-v*` release. Forge MUST build the browser artifact
+and its desktop Scheme from the same editor source. The signed artifact
+manifest MUST bind the Scheme version, Forge release tag and source revision,
+artifact size and SHA-256, Kernel integration protocol version and supported
+document schema versions. The first Kernel release with Scheme MUST bundle an
+exact, verified version for first use. Subsequent editor versions can be
+installed independently through Kernel.
+
+Kernel MUST expose this workflow in a dedicated **Settings → Topology Map**
+section for authenticated operators. It MUST show the active version, the
+previous verified version when available and the operation result. Opening the
+section or restarting Kernel reads local state only. Checking the approved
+Forge release source, staging an exact version, activating it and rolling
+back each require an explicit operator action. This application-local workflow
+is scoped to browser assets and uses Kernel's persistent storage. The existing
+application and shared host component update workflows retain their own entry
+points and authority.
+
+Kernel MUST verify the signed manifest against the trusted Forge release key,
+check the exact artifact size and SHA-256 and validate compatibility before
+staging. Release discovery and downloads MUST use an approved HTTPS source.
+Kernel MUST verify that the staged editor works with a test document before
+accepting activation. Activation MUST atomically select a verified local
+artifact and retain the immediately previous verified version for offline
+rollback. A failed check, interrupted staging or failed verification leaves
+the active version selected. Operations and outcomes MUST be persisted and
+audited.
+
+Kernel MUST retain authority over Topology Map storage and revisions. Editor
+activation and rollback change the selected artifact only. Activation MUST
+require both versions to read and write the document schema in use, so edits
+made after activation survive an offline rollback. The initial transition
+starts with a fresh Scheme document. Existing Excalidraw revisions remain
+archived in their original format outside the Scheme restore workflow.
 
 ## 35. Compatibility Migration To The Unified Update Workflow
 
