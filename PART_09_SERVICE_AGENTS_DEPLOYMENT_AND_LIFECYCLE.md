@@ -1,5 +1,7 @@
 # Part 09. Service Agents: Deployment, Initialization And Lifecycle
 
+The [Servitor migration decision](./decisions/2026-12-06-servitor-migration.md) defines the published bridge for the existing Updater and Neptune Linux host roles. The current wire and recovery contracts remain compatible during rollout.
+
 ## Pluto outdoor exception — 2026-10-05
 
 [Approved Pluto architecture](./decisions/2026-10-05-pluto-outdoor.md) adds a standalone Linux outdoor agent with its own bootstrap, TUI and signed self-update. Pluto requires neither Updater nor Neptune. Kernel Outdoor tokens permit only bounded non-secret discovery; Saturn enrolls a named isolated file pipeline and retains ten versions per file. Pluto is observed as a separate category in Neptune fleet. The standard shared-host lifecycle below continues to apply to internal agents.

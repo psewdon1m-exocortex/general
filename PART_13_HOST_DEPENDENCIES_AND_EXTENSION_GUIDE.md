@@ -1,5 +1,7 @@
 # Part 13. Host Dependencies And New Component Contract
 
+The [Servitor migration decision](./decisions/2026-12-06-servitor-migration.md) defines the published bridge for the existing Updater and Neptune Linux host roles. The current wire and recovery contracts remain compatible during rollout.
+
 ## Approved outdoor agent exception — 2026-10-05
 
 Pluto is outside the internal application/shared-agent dependency matrix. Its [approved contract](./decisions/2026-10-05-pluto-outdoor.md) explicitly permits independent Linux installation, its own TUI and signed self-update, without ensuring Updater or Neptune. It uses a restricted Kernel Outdoor service token for discovery and a separately enrolled Saturn folder capability for data. Neptune fleet observation does not create a Neptune dependency.
