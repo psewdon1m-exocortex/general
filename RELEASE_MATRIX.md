@@ -7,12 +7,12 @@ documentation. The source pinner uses exact tags and authenticated digests.
 ## Verified stable releases
 
 GitHub latest for the services was verified on 2026-12-08. This matrix is
-prepared for General `general-v0.0.4`.
+prepared for General `general-v0.0.5`.
 
 | Project | Verified stable/latest |
 | --- | --- |
 | Chronos | [`chronos-v0.2.11`](https://github.com/psewdon1m-exocortex/chronos/releases/tag/chronos-v0.2.11) |
-| General | [`general-v0.0.4`](https://github.com/psewdon1m-exocortex/general/releases/tag/general-v0.0.4) |
+| General | [`general-v0.0.5`](https://github.com/psewdon1m-exocortex/general/releases/tag/general-v0.0.5) |
 | Gryphon | [`gryphon-v0.1.10`](https://github.com/psewdon1m-exocortex/gryphon/releases/tag/gryphon-v0.1.10) |
 | Hyperion | [`hyperion-v0.3.0`](https://github.com/psewdon1m-exocortex/hyperion/releases/tag/hyperion-v0.3.0) |
 | Kernel | [`kernel-v0.4.5`](https://github.com/psewdon1m-exocortex/kernel/releases/tag/kernel-v0.4.5) |
