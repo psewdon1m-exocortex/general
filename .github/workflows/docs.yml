@@ -1,0 +1,40 @@
+name: Documentation
+
+on:
+  push:
+    branches: [main]
+    tags: ['general-v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  documentation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify the documentation entry points
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+          import re
+
+          root = Path.cwd().resolve()
+          guides = sorted(root.glob("PART_*.md"))
+          expected = {f"{number:02}" for number in range(14)}
+          assert {guide.name[5:7] for guide in guides} == expected, "Incomplete set of numbered Parts"
+          for name in ("README.md", "RELEASE_MATRIX.md"):
+              document = root / name
+              text = document.read_text(encoding="utf-8")
+              assert text.startswith("# "), f"Missing title in {name}"
+              for target in re.findall(r"\]\(([^()\s]+)\)", text):
+                  url = urlsplit(target)
+                  if url.scheme or not url.path:
+                      continue
+                  local = (document.parent / unquote(url.path)).resolve()
+                  assert local.is_relative_to(root) and local.exists(), f"Broken local link in {name}: {target}"
+          PY

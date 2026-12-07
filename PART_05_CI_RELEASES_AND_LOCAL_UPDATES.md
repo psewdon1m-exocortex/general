@@ -23,7 +23,7 @@ Keep these roles separate:
   GitHub Secrets, signs the release manifest, derives the public counterpart and
   embeds only that public part in the service's release `bootstrap.sh`.
 - A control-plane registry distributes repository locations and compatibility
-  policy. For Updater and shared host agents, Updater reads it through its own
+  policy. For Servitor and shared host agents, Servitor reads it through its own
   host machine connection, with component-specific root TUI fallback only when
   that connection is unavailable.
 - The application exposes the operator workflow, creates its standard full
@@ -211,6 +211,14 @@ production inputs remain in deployment readiness; the release may prove the
 template, fail-closed validation and operator runbook but MUST NOT report the
 external production result as passed.
 
+### 25.6 Servitor release tag transition
+
+The bridge is published in the existing tag family so installed hosts can
+discover it. The bridge understands stable `updater-v…` and `servitor-v…` tags
+with the same signed-artifact validation. Consumers must qualify exact tags
+and digests before selecting a canonical tag as their dependency. Published
+legacy tags and assets keep their original identity.
+
 ## 26. Release Artifact Contract
 
 A server release manifest is an installation contract, not release notes.
@@ -283,9 +291,9 @@ on the authenticated registry connection and protected local cache.
 This generic application-release cache does not override the host-component
 source order below.
 
-For the host-wide Updater, Neptune Linux, Gryphon and Wyvern release paths,
-steps 1–6 use Updater's own scoped Kernel connection rather than a selected
-application head. If Kernel is unreachable, Updater may use the URL saved by
+For the host-wide Servitor, Servitor Backup, Gryphon and Wyvern release paths,
+steps 1–6 use Servitor's own scoped Kernel connection rather than a selected
+application head. If Kernel is unreachable, Servitor may use the URL saved by
 the root operator in that component's TUI section. A reachable but invalid or
 conflicting Register response fails closed; a later signature, manifest,
 digest, compatibility or health failure never triggers another source. A
@@ -434,22 +442,22 @@ databases/settings. It does not require restoring every service from backups.
 
 ### Docker image storage and offline rollback
 
-Updater owns Docker image cleanup on the host. Its root TUI first displays a
+Servitor owns Docker image cleanup on the host. Its root TUI first displays a
 bounded preview and requires a separate confirmation. The operator API for this
-operation exists only on Updater's private root socket, never on a service
+operation exists only on Servitor's private root socket, never on a service
 mounted socket. Window may report storage usage but cannot delete images.
 
 The running image and the immediately previous deployment generation remain
-local for an offline rollback. Updater persists the previous image references
+local for an offline rollback. Servitor persists the previous image references
 separately from its bounded job history before changing a deployment. Active and
 stopped container images, current registered head references, in-progress and
 recovery jobs, and the two newest local images of each eligible registered
-repository are also protected. If Updater cannot establish the previous
+repository are also protected. If Servitor cannot establish the previous
 generation for a repository, it excludes that repository from cleanup. A stale
 or changed preview cannot authorize deletion.
 
 Only images in registered Exocortex repositories, older than seven days, may
-enter a batch of at most 12. Updater removes exact image IDs without force;
+enter a batch of at most 12. Servitor removes exact image IDs without force;
 Docker volumes, containers, build cache, logs and images from unregistered
 repositories are outside this operation. Docker refusal stops the batch. Older
 rollback images may be downloaded by their previously recorded immutable
@@ -754,9 +762,9 @@ explicit restore, not to every restart.
 
 Every consumed shared component, including the update helper itself, uses
 the same exact-version selection, durable job and error/reconnection semantics.
-The root TUI provides Updater check/self-update and Neptune/Gryphon/Wyvern
+The root TUI provides Servitor check/self-update and Neptune/Gryphon/Wyvern
 install/check/update without a registered application. The service Settings
-pages do not expose shared-component release controls. Updater, Neptune,
+pages do not expose shared-component release controls. Servitor, Neptune,
 Gryphon and Wyvern service APIs reject release checks and updates in favor
 of the root TUI.
 

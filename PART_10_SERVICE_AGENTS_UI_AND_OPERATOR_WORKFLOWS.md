@@ -4,7 +4,7 @@
 
 The operator decision in [Synchronization enrollment](./decisions/2026-10-05-synchronization-enrollment.md) supersedes older descriptions of mandatory paired channels and manual host archive passwords for these workflows.
 
-Host recovery derives its identity label from the selected component and Server ID. Updater resolves Saturn's HTTPS origin with its own Kernel machine principal; a saved origin is an outage fallback, and an explicit advanced override remains available. Authorization denial or incomplete Register data must not silently use the fallback. New scoped archives use independent persistent 256-bit generated service keys. The operator exports a private key file for off-host recovery; keys do not enter ordinary API responses, Register or job logs. Legacy passphrase archives remain readable.
+Host recovery derives its identity label from the selected component and Server ID. Servitor resolves Saturn's HTTPS origin with its own Kernel machine principal; a saved origin is an outage fallback, and an explicit advanced override remains available. Authorization denial or incomplete Register data must not silently use the fallback. New scoped archives use independent persistent 256-bit generated service keys. The operator exports a private key file for off-host recovery; keys do not enter ordinary API responses, Register or job logs. Legacy passphrase archives remain readable.
 
 Volt and Mastermind registration selects archive, mirror or both, with at least one capability. The producer/control credential exists for policy and check-in in every profile, but a mirror-only credential cannot create, inspect, upload or complete archive runs. Archive-only profiles have no mirror or resource-reader device. Mastermind's reader is enrolled with its vault mirror. Service Settings edit only the selected schedules; paired profiles retain the single combined scheduling control.
 
@@ -52,7 +52,7 @@ Each service using an external LLM MUST have its own `Wyverne Connection` card w
 instance identity, local/remote connection state, linked client identity,
 allowed Adapter selection and functional bindings when needed. Provider keys
 and remote model setup belong to the shared Adapter management flow in the
-existing Updater TUI. A client card MUST NOT expose another client's bindings,
+existing Servitor TUI. A client card MUST NOT expose another client's bindings,
 provider credentials or a host-wide administrative socket.
 
 Installed, reachable, client-linked, Adapter-selected and function-ready are
@@ -61,14 +61,14 @@ can use its LLM function. A failed request or temporary outage preserves the
 selected binding; it does not silently select another Adapter.
 
 Host reload/drain/update actions identify their shared impact and use typed
-Updater operations with durable request/job IDs. Unknown or unavailable actions
+Servitor operations with durable request/job IDs. Unknown or unavailable actions
 remain unavailable until their lifecycle is implemented and verified. The
 terminal profile in Part 01 applies to TUI rendering; the card anatomy below
 applies to consumer web Settings. Implementation status is tracked in the
 [Wyvern ledger](../wyvern/docs/IMPLEMENTATION.md); acceptance of this extension
 does not imply production deployment. The source implements these flows.
 Provider keys use transient masked input and never appear in job receipts.
-Wyvern Kernel enrollment uses Updater's scoped machine credential; its TUI
+Wyvern Kernel enrollment uses Servitor's scoped machine credential; its TUI
 Connect form asks for Kernel URL/instance ID, not an operator Access Key.
 Adapter edits and own-client binding changes MUST
 carry the observed revision and a stable operation ID; stale edits fail
@@ -121,10 +121,10 @@ Every module Backup card contains, in this order:
    inside the restore overlay, preflight and explicit replacement confirmation.
 
 The connected card displays `Unlink Neptune agent` in the reference position.
-After confirmation, the service follows a durable scoped Updater job through
+After confirmation, the service follows a durable scoped Servitor job through
 draining, credential revocation and completion. The card shows `unlinking`
 while the job is in progress, including after a page reload. Link is blocked;
-Unlink offers retry if the previous job failed. Updater serializes lifecycle
+Unlink offers retry if the previous job failed. Servitor serializes lifecycle
 jobs. A failed job leaves the service paused for a safe retry. Other
 services and the shared Neptune daemon continue running. Stored Saturn archives
 remain available; a new setup code is required to reconnect this service.
@@ -132,7 +132,7 @@ remain available; a new setup code is required to reconnect this service.
 Manual snapshot download saves to the operator computer. The automatic
 pipeline uploads the service archive to storage on its schedule. Neither
 workflow retains a permanent archive on the application host. Check and update
-Neptune through `sudo updater tui` on the host.
+Neptune through `sudo servitor tui` on the host.
 
 ### 2.1 Status and action matrix
 
@@ -217,7 +217,7 @@ with a current approved link to the owning service's Backup card.
 It MUST NOT retain schedule editing, schedule enable toggles or explicit
 service backup-run buttons. A hidden old endpoint cannot remain an alternative
 operator write path that bypasses the service policy scope. Neptune release
-checks and updates are performed only through `sudo updater tui` on the host.
+checks and updates are performed only through `sudo servitor tui` on the host.
 
 Privileged identity/quota/revocation actions still require owner authorization
 and fresh reauthentication where specified. Their authority is not delegated
@@ -248,7 +248,7 @@ applied-connection reachability, the selected adapter alias or `none`, and a
 link/change function action. The adapter-selection overlay shows paired adapters,
 non-secret details for the active adapter and service-scoped unlink.
 Registration, `/link CODE` pairing and shared release checks/updates occur in
-`sudo updater tui` and do not have actions in service Settings.
+`sudo servitor tui` and do not have actions in service Settings.
 
 ### 4.1 Status and action matrix
 
@@ -269,7 +269,7 @@ Unlink is a consequential action with consequence text. It removes this
 service's use of the selected adapter without deleting a shared Gryphon
 registration or changing another service's binding.
 
-Adapter registration and first pairing take place only in `sudo updater tui`:
+Adapter registration and first pairing take place only in `sudo servitor tui`:
 the operator supplies alias and token, then sends the TUI's one-use `/link CODE`
 in a private chat with the adapter. Consumer Settings cannot read or collect the
 token or issue a code. If no paired adapter exists, explain the TUI prerequisite
@@ -283,7 +283,7 @@ the controls above define their current behavior.
 The [Updates panel](<./src/example - settings - updates/example - settings - updates.png>) defines the alignment for application
 version, local update-helper reachability, registry reachability and the
 full-width `Check for updates` action. It represents the application release
-path. Updater, Neptune, Gryphon and Wyvern release checks and installs happen
+path. Servitor, Neptune, Gryphon and Wyvern release checks and installs happen
 through the host TUI; service cards expose no shared-component update action.
 
 The permanent card contains:
@@ -312,7 +312,7 @@ Use the update overlay for the application's own release:
 3. An application's `Install <version>` opens the mandatory standard full-ZIP
    warning. `Create backup and install` continues after verified native save
    completion or ordinary download initiation, without a separate acknowledgement.
-4. Shared host components use `sudo updater tui`; its exact-target confirmation
+4. Shared host components use `sudo servitor tui`; its exact-target confirmation
    identifies host impact and does not create an application ZIP.
 5. Accepted work shows a durable job ID, actual state/message and a measured
    or indeterminate progress bar. Disable duplicate mutations. Closing the
@@ -323,7 +323,7 @@ Use the update overlay for the application's own release:
 
 The application's own installed version and the update helper's version are
 separate observations. Service Settings provide no check/install control for
-Updater, Neptune, Gryphon or Wyvern; status and connection controls can remain
+Servitor, Neptune, Gryphon or Wyvern; status and connection controls can remain
 where they serve the consumer workflow. Unused agents receive no misleading
 connected/update card.
 
@@ -409,7 +409,7 @@ Neptune uses the
 [shared Initialize overlay](./PART_01_INTERFACE_AND_INTERACTION_UNIFICATION.md#109-service-initialization-overlays).
 Gryphon uses its paired-adapter selection overlay. Gryphon and Wyvern keep
 their existing cards, while installation and registration/enrollment are
-controlled through `sudo updater tui`.
+controlled through `sudo servitor tui`.
 Installation, client enrollment, functional binding and end-user authorization
 are separate operations with separate outcomes.
 
@@ -426,8 +426,8 @@ installer block submission with a specific explanation.
 | Component role | Allowed initialization input | Verified initialization result |
 | --- | --- | --- |
 | Backup agent | Empty masked setup code; read-only owner and declared archive/mirror/folder profile | Existing or newly installed daemon is healthy, this service is enrolled, and every required pipeline has the correct scoped source/destination and credentials |
-| Messaging gateway | No service Settings initialization input; direct the root operator to `sudo updater tui` for host repair | A new consuming installer ensures/reuses the shared gateway and its own client; TUI handles later host administration; paired adapter selection remains a separate Settings action |
-| LLM gateway | No service Settings initialization input; direct the root operator to `sudo updater tui` for host repair | A new consuming installer ensures/reuses the shared gateway and attempts its own client link; TUI handles later host administration; the service selects an allowed Adapter separately |
+| Messaging gateway | No service Settings initialization input; direct the root operator to `sudo servitor tui` for host repair | A new consuming installer ensures/reuses the shared gateway and its own client; TUI handles later host administration; paired adapter selection remains a separate Settings action |
+| LLM gateway | No service Settings initialization input; direct the root operator to `sudo servitor tui` for host repair | A new consuming installer ensures/reuses the shared gateway and attempts its own client link; TUI handles later host administration; the service selects an allowed Adapter separately |
 
 No form accepts arbitrary installation commands, package URLs, another
 service's client identity, shared administrative credentials or unregistered
@@ -515,14 +515,14 @@ copy error: Wyvern owns provider access. Names and providers are sample data.
 | --- | --- |
 | Confirmed absent or this client unenrolled | In the current card, keep `Initialize` as TUI guidance for repair/linking; a new consuming installer ensures the local runtime and attempts its own client link before Settings opens |
 | Previously known gateway unreachable | Last-known identity/binding plus last-seen time; Retry without resetting selection |
-| Client enrolled, no permitted ready Adapter | Explain that Adapter administration happens in `sudo updater tui`; do not ask for a provider key |
+| Client enrolled, no permitted ready Adapter | Explain that Adapter administration happens in `sudo servitor tui`; do not ask for a provider key |
 | Ready Adapter available, function unlinked | `Link Wyverne function`; show only this client's allowed choices and intended function scope |
 | Function linked | Active Adapter alias, own binding and readiness; explicit change and scoped unlink in the choice overlay |
 | Selected Adapter failed or incompatible | Preserve selection, show the concrete failure and offer retry or an explicit allowed change |
 | Existing component version group | Keep it until the separate card rollout; its check/update control explains the root TUI path and does not start a service-side request. The new state gallery omits this group |
 
 Adapter creation, configuration, grants and shared release checks/updates take
-place in `sudo updater tui` without choosing a service for release operations.
+place in `sudo servitor tui` without choosing a service for release operations.
 Laboratory and Mastermind Settings only select from allowed Adapters and bind
 their own functions. Opening Settings or selecting an Adapter sends no provider
 probe or separate release check. The target overlay's `Unlink all adapters`

@@ -4,7 +4,7 @@ The [Servitor migration decision](./decisions/2026-12-06-servitor-migration.md) 
 
 ## Approved outdoor agent exception — 2026-10-05
 
-Pluto is outside the internal application/shared-agent dependency matrix. Its [approved contract](./decisions/2026-10-05-pluto-outdoor.md) explicitly permits independent Linux installation, its own TUI and signed self-update, without ensuring Updater or Neptune. It uses a restricted Kernel Outdoor service token for discovery and a separately enrolled Saturn folder capability for data. Neptune fleet observation does not create a Neptune dependency.
+Pluto is outside the internal application/shared-agent dependency matrix. Its [approved contract](./decisions/2026-10-05-pluto-outdoor.md) explicitly permits independent Linux installation, its own TUI and signed self-update, without ensuring Servitor or Neptune. It uses a restricted Kernel Outdoor service token for discovery and a separately enrolled Saturn folder capability for data. Synchronization fleet observation does not create a Neptune dependency.
 
 This Part defines the installation graph for Linux hosts and the contract for
 adding an application service or a shared host agent. It applies alongside
@@ -19,9 +19,10 @@ release/enrollment is a migration gap, not an alternative contract.
 
 | Layer | Current components | Host cardinality | Ownership |
 | --- | --- | --- | --- |
-| Base | Updater | Exactly one per Linux host | Owns privileged installation, verified release operations, host release-source settings and its own Kernel machine connection. It installs and self-updates with no application head. |
-| Shared host agents | Neptune Linux, Gryphon, Wyvern, Window | At most one local instance of each per Linux host | Own their runtime, identities and host-level configuration. Each installs independently through its own exact-version bootstrap or Updater TUI. Its bootstrap ensures Updater. |
-| Application services | Kernel, Volt, Chronos, Saturn, Laboratory, Perimetr, Mastermind | Independent service deployments | Own their application state and service head. Their installer ensures Updater and each declared host agent before reporting local installation success. |
+| Base | Servitor | One privileged host process per Linux host | Owns verified release operations and its host-scoped Kernel connection. It installs and updates without an application head. |
+| Linux backup | Servitor Backup | At most one worker per Linux host | Executes the approved project backup, mirror and reader contracts. Adopted hosts use the Servitor release. |
+| Other shared host agents | Gryphon, Wyvern, Window | At most one local instance of each per Linux host | Each owns its runtime, identity and host configuration. |
+| Application services | Kernel, Volt, Chronos, Saturn, Laboratory, Perimetr, Mastermind | Independent service deployments | Each owns its application state and service head. The installer ensures Servitor and each declared host agent before reporting installation success. |
 
 Neptune Windows has a separate client lifecycle and is outside this Linux host
 matrix. An explicitly configured remote Wyvern placement is a separate mode;
@@ -33,12 +34,12 @@ bundle never downgrades a healthy instance.
 
 ## 2. Current consumption matrix
 
-Every application below ensures Updater. A check mark declares an additional
+Every application below ensures Servitor. A check mark declares an additional
 mandatory local agent for its default placement; an empty cell means no such
 dependency. This is an installation contract, not a claim that current
 installers already satisfy it.
 
-| Application service | Neptune Linux | Gryphon | Wyvern | Window |
+| Application service | Servitor Backup | Gryphon | Wyvern | Window |
 | --- | :---: | :---: | :---: | :---: |
 | Kernel | ✓ |  |  |  |
 | Volt | ✓ |  |  |  |
@@ -52,33 +53,33 @@ Window has no application consumer edges in its first release. Its paired
 development-PC reader is an operator-granted diagnostic client, not an
 application dependency or an installation prerequisite for another agent.
 Window's storage view is read-only and grant-gated. Docker image inventory,
-rollback retention and cleanup belong to Updater's privileged host operation;
+rollback retention and cleanup belong to Servitor's privileged host operation;
 Window never receives that mutation capability. The offline current/previous
 image rule is specified in Part 05 and applies to application heads regardless
 of which shared agents are installed.
 
 Window's root bootstrap provisions a separate interactive `windowops` SSH
-account and a narrow sudo entry for its own Updater TUI section, first key
+account and a narrow sudo entry for its own Servitor TUI section, first key
 pairing and bounded test capture. Login credentials are configured by the
 operator; the dedicated `window` SSH account remains an MCP-only reader. A
 reachable Kernel HTTP 403 for `repositories.window.url` is an authorization
 failure under §3, even when Window's fallback repository is configured.
 
-The machine-readable dependency map in Updater and each consuming release
+The machine-readable dependency map in Servitor and each consuming release
 bundle MUST agree with this matrix. A new service changes both through one
 reviewed compatibility contract. A host agent's own release dependencies are
-only Updater unless its approved architecture explicitly changes this Part;
+only Servitor unless its approved architecture explicitly changes this Part;
 an agent MUST NOT require a neighboring agent or application to install or
 update its binary.
 
 ## 3. Release source, trust and authorization
 
-1. For Updater self-update and every host-agent install/check/update, Updater
+1. For Servitor self-update and every host-agent install/check/update, Servitor
    first reads `repositories.<component>.url` from a validated Kernel Register
-   through **Updater's own host machine connection**. It never chooses a
+   through **Servitor's own host machine connection**. It never chooses a
    consumer head as the release-source authority.
-2. If that Kernel connection is unavailable, Updater uses the root-owned
-   fallback URL entered for that component in `sudo updater tui`. The TUI
+2. If that Kernel connection is unavailable, Servitor uses the root-owned
+   fallback URL entered for that component in `sudo servitor tui`. The TUI
    presents source, provenance and connection/error state separately for each
    component; it does not demand all repository URLs during initial setup.
    Any private-repository access credential is stored separately from the URL
@@ -87,7 +88,7 @@ update its binary.
    data is an error. A signature, manifest, digest, compatibility or health
    failure after source selection is also an error. Neither case silently
    switches to the fallback URL. No hard-coded catalog of all repository URLs
-   is shipped with Updater.
+   is shipped with Servitor.
 4. An exact-version bootstrap may use its own verified signed manifest/bundle
    for first installation and may seed its **own** editable TUI fallback URL.
    An application bundle may carry exact, signed, pinned agent installers for
@@ -95,12 +96,12 @@ update its binary.
    release discovery still follows steps 1–3.
 
 Each component has its own signing trust anchor. Repository coordinates and
-credentials are separate: a URL is not proof of authority. Updater's Kernel
+credentials are separate: a URL is not proof of authority. Servitor's Kernel
 credential is stored under root ownership and has only the required independent
 scopes, for example Register read and a host/instance-bound Wyvern enrollment
 right. It is not the legacy shared `KERNEL_SERVICE_TOKEN`, a consumer head token,
 or an operator browser session. Operator Access Key and cookie cannot authorize
-Wyvern enrollment. Kernel issues or securely provisions the Updater machine
+Wyvern enrollment. Kernel issues or securely provisions the Servitor machine
 credential during host setup; a top-down installer passes a protected reference
 to an already authorized credential, never a secret in argv, logs or another
 service's `.env`. When that right is unavailable, local agent installation can
@@ -123,13 +124,13 @@ records a terminal result or a precise pending reason. A missing Kernel,
 Saturn setup code, Telegram bot/pairing or Wyvern Adapter never masquerades as
 a failed binary installation or a ready function.
 
-- **Bottom-up:** Updater bootstrap works alone. A host-agent bootstrap or TUI
-  install ensures/reuses Updater, installs the agent, and stops at the last
+- **Bottom-up:** Servitor bootstrap works alone. A host-agent bootstrap or TUI
+  install ensures/reuses Servitor, installs the agent, and stops at the last
   reachable state. A later consumer install reuses the same process and
   completes authorized connection and client steps without re-entering known
   values.
 - **Top-down:** An application bootstrap prepares that application's verified
-  release and pinned dependency bundles. Its installer synchronously ensures/reuses Updater
+  release and pinned dependency bundles. Its installer synchronously ensures/reuses Servitor
   and the agents in the matrix, waits for each local health result, then advances
   permitted upstream and consumer links with its available protected context.
   Background reconciliation is for later repair, not a substitute for the
@@ -158,27 +159,27 @@ host_dependencies:
 
 The implementer MUST:
 
-1. Add `example-app → Neptune` to this matrix and Updater's allow-listed
+1. Add `example-app → Neptune` to this matrix and Servitor's allow-listed
    capability map; document its Neptune profile, minimum compatible versions
    and any Kernel/Saturn enrollment scopes.
 2. Publish its own exact-version bootstrap, signing key, signed manifest and
-   bundle. Pin the tested Updater and Neptune installer artifacts by version and
+   bundle. Pin the tested Servitor and Neptune installer artifacts by version and
    digest. Keep its own `.env`, rollback and application state separate.
-3. During install, ensure/reuse one Updater, register only its own scoped head,
+3. During install, ensure/reuse one Servitor, register only its own scoped head,
    ensure/reuse one healthy Neptune synchronously, create only its Neptune
    client profile and report installed/reused versions. A missing Saturn code
    leaves that profile pending, while the local installation remains valid.
 4. Use its Settings card for its own backup configuration; use typed scoped
-   Updater operations for its permitted client/profile actions. Host-wide
+   Servitor operations for its permitted client/profile actions. Host-wide
    release source and administrative agent updates belong to root TUI.
-5. Test empty host, existing Updater/Neptune, second consumer, offline Kernel,
+5. Test empty host, existing Servitor/Neptune, second consumer, offline Kernel,
    pending setup code, incompatible agent, concurrent install, failed health and
    rollback. The application cannot edit fallback URLs or another profile.
 
 If the new application also consumes Gryphon or Wyvern, declare that edge in
 the same matrix. Ensure the local gateway during install; link only its own
 client. Telegram token/pairing and Wyvern provider Adapter remain separate
-external readiness steps. Wyvern's first Kernel enrollment uses Updater's
+external readiness steps. Wyvern's first Kernel enrollment uses Servitor's
 scoped machine credential, never the application's Access Key.
 
 ## 6. Example: add a shared agent at Gryphon's layer
@@ -198,18 +199,18 @@ The implementer MUST:
 
 1. Give it a distinct signing key/trust anchor, `example-agent-vMAJOR.MINOR.PATCH`
    release namespace, exact-version bootstrap, signed manifest, checked bundle,
-   platform artifacts and explicit minimum Updater version. Bundle a pinned,
-   verified Updater installer for its own clean-host bootstrap.
+   platform artifacts and explicit minimum Servitor version. Bundle a pinned,
+   verified Servitor installer for its own clean-host bootstrap.
 2. Add a root TUI section for its repository URL, source provenance,
    install/check/update/repair, local health and pending integration state.
-   Implement one host-wide release operation that uses Updater's Kernel
+   Implement one host-wide release operation that uses Servitor's Kernel
    connection and per-component TUI fallback. It works with zero consumer
    heads and no other agents installed.
 3. Define its own protected runtime data, local admin and client interfaces,
    scoped per-consumer credentials and explicit upstream enrollment if any.
    Separate daemon installation from upstream/client connection. Never copy a
    credential from an arbitrarily selected consumer head.
-4. Add its consumer edges to this matrix and Updater's capability map. Each
+4. Add its consumer edges to this matrix and Servitor's capability map. Each
    consumer's installer carries a compatible pinned first-install bundle and
    synchronously ensures the singleton, then provisions only its own profile.
 5. Test both installation orders, zero-head TUI, source outage/fallback,
