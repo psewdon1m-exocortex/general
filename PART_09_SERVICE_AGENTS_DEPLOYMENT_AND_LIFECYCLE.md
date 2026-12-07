@@ -1,10 +1,13 @@
 # Part 09. Service Agents: Deployment, Initialization And Lifecycle
 
-The [Servitor migration decision](./decisions/2026-12-06-servitor-migration.md) defines the published bridge for the existing Updater and Neptune Linux host roles. The current wire and recovery contracts remain compatible during rollout.
+The [Servitor migration decision](./decisions/2026-12-06-servitor-migration.md)
+covers the former Updater and Neptune Linux roles. Servitor operates the Linux
+host and runs the integrated backup worker. The published bridge preserves
+existing enrollments and supports older installed consumers.
 
 ## Pluto outdoor exception — 2026-10-05
 
-[Approved Pluto architecture](./decisions/2026-10-05-pluto-outdoor.md) adds a standalone Linux outdoor agent with its own bootstrap, TUI and signed self-update. Pluto requires neither Servitor nor Neptune. Kernel Outdoor tokens permit only bounded non-secret discovery; Saturn enrolls a named isolated file pipeline and retains ten versions per file. Pluto is observed as a separate category in Synchronization fleet. The standard shared-host lifecycle below continues to apply to internal agents.
+[Approved Pluto architecture](./decisions/2026-10-05-pluto-outdoor.md) adds a standalone Linux outdoor agent with its own bootstrap, TUI and signed self-update. Pluto carries its own Linux runtime and signed lifecycle. Kernel Outdoor tokens permit only bounded non-secret discovery; Saturn enrolls a named isolated file pipeline and retains ten versions per file. Pluto is observed as a separate category in Synchronization fleet. The standard shared-host lifecycle below continues to apply to internal agents.
 
 ## Approved enrollment workflow — 2026-10-05
 
@@ -18,7 +21,7 @@ A Windows Connection name is the server-created folder under sync. Enrollment an
 
 
 This document is the Exocortex-wide source of truth for deploying, enrolling,
-operating and updating the Linux service agents **Neptune**, **Gryphon** and
+operating and updating the Linux service agents **Servitor Backup**, **Gryphon** and
 **Wyvern**, including their consuming services and the base **Servitor**. It
 supplements the reusable deployment, backup, update and security Parts with
 the concrete Exocortex topology. The dependency matrix and extension contract
@@ -27,7 +30,7 @@ are in [Part 13](./PART_13_HOST_DEPENDENCIES_AND_EXTENSION_GUIDE.md).
 This Part supersedes every former direct-connection compatibility note. Gryphon
 is the single Telegram gateway: consuming services MUST NOT embed their own
 Telegram polling or webhook runtime and MUST NOT store an adapter token as an
-application setting. Servitor, Neptune, Gryphon and Wyvern ownership, trust and operator
+application setting. Servitor, Gryphon and Wyvern ownership, trust and operator
 flows are defined only in Parts 09 and 10.
 
 In the Gryphon workflow, **adapter** means one Telegram integration registered
@@ -101,11 +104,11 @@ production deployment.
 | Component | Host ownership | Primary responsibility | Consuming modules |
 | --- | --- | --- | --- |
 | Servitor | One root-owned daemon per Linux host | Performs allow-listed privileged installation, enrollment and verified update jobs; has its own Kernel release-source connection | All seven application services and all four shared host agents |
-| Servitor Backup | One unprivileged `neptuned` daemon per Linux host | Exports module-owned recovery archives and optional dedicated mirrors to Saturn | Kernel, Volt, Chronos, Saturn, Laboratory, Mastermind; future approved modules |
+| Servitor Backup | One unprivileged `servitor-backupd` worker per Linux host | Exports module-owned recovery archives and optional dedicated mirrors to Saturn | Kernel, Volt, Chronos, Saturn, Laboratory, Mastermind; future approved modules |
 | Gryphon Linux | One shared gateway service/version per Linux host | Owns registered adapter credentials, webhooks, update deduplication, callbacks and service-scoped bindings | Chronos, Saturn and Mastermind |
 | Wyvern | One shared unprivileged gateway per Linux host, or explicit remote HTTPS instance | Owns provider Adapters, keys, request transport and media handles; consumer domains retain prompts, jobs and commits | Mastermind, Laboratory |
 | Window | One shared Linux diagnostic broker per host | Owns the public paired-PC identity and transient operator grants; independently encrypted identity recovery is managed from the full root Servitor TUI and restores with access closed | Explicitly paired operator PC; no application consumers |
-| Saturn | Central control plane and storage gateway | Issues single-use setup codes, enforces storage identity/quotas, receives archives/mirrors and may relay service-owned policy/commands; no central schedule editor | All Neptune deployments |
+| Saturn | Central control plane and storage gateway | Issues single-use setup codes, enforces storage identity/quotas, receives archives/mirrors and may relay service-owned policy/commands; no central schedule editor | All Servitor Backup deployments |
 
 An application web process MUST NOT receive `sudo`, a Docker socket, the Gryphon
 administrative socket or arbitrary command execution. Service UI actions call
@@ -116,7 +119,7 @@ through `sudo servitor tui`; they are not service Settings actions.
 ## 2. Trust And Communication Topology
 
 The host operator uses `sudo servitor tui` for host-wide management. This console is bundled
-with Servitor and controls the current host's Servitor, Neptune, Gryphon and
+with Servitor and controls the current host's Servitor, Servitor Backup, Gryphon and
 Wyvern. It uses a separate root-owned mode-`0600`
 Unix socket at `/run/exocortex-admin/updater.sock`. That directory is not mounted
 into consuming service containers. Linux peer credentials must additionally
@@ -141,22 +144,22 @@ decisions, signed releases and rollback rules remain as specified below.
 ```text
 browser
   -> authenticated module API
-     -> /run/exocortex/updater.sock + per-head token for permitted Neptune work
+     -> /run/exocortex/updater.sock + per-head token for permitted Servitor Backup work
      -> /run/gryphon/client.sock + service credential for adapter selection
 
-root operator -> sudo updater tui -> /run/exocortex-admin/updater.sock
-  -> Updater self-update; Neptune/Gryphon/Wyvern install/check/update
+root operator -> sudo servitor tui -> /run/exocortex-admin/updater.sock
+  -> Servitor self-update; Gryphon and Wyvern install/check/update
   -> component-specific fallback repository URLs and source status
   -> Gryphon adapter registration; Wyvern host connection
   -> /run/gryphon-admin/admin.sock for adapter registration/pairing
 
-Updater -> Kernel Register using its own scoped host machine credential
+Servitor -> Kernel Register using its own scoped host machine credential
   -> on connection outage, component-specific root TUI release URL
-Updater -> Kernel Wyvern enrollment using a separate instance-bound machine right
+Servitor -> Kernel Wyvern enrollment using a separate instance-bound machine right
 
 module backup builder
-  <- loopback/private export request from neptuned
-neptuned
+  <- loopback/private export request from servitor-backupd
+servitor-backupd
   -> Kernel Register (non-secret coordinates)
   -> Saturn HTTPS check-in, archive ingest and optional WebDAV mirror
 
@@ -169,12 +172,12 @@ Chronos/Saturn/Mastermind
 ```
 
 The Servitor socket is `/run/exocortex/updater.sock`. Each registered head has a
-separate control token and exact service/profile match. Neptune uses
+separate control token and exact service/profile match. Servitor Backup uses
 `/run/neptune/neptuned.sock` for local authenticated control. Gryphon exposes
 `/run/gryphon/client.sock` to service containers and keeps
 `/run/gryphon-admin/admin.sock` for root/local administration only.
 
-Saturn never opens an inbound port on a Neptune host. `neptuned` polls Saturn
+Saturn never opens an inbound port on a Servitor Backup host. `servitor-backupd` polls Saturn
 over outbound HTTPS, reports observed state and consumes monotonically revised
 desired state and queued commands. A temporary Saturn outage does not erase the
 last applied schedule.
@@ -225,12 +228,12 @@ project registrations, tokens and durable state. Previously signed archives
 retain their original tags and file names for qualification and rollback.
 
 Each module exposes an authenticated local export endpoint backed by the same
-logical archive builder used by manual download and restore. Neptune treats the
+logical archive builder used by manual download and restore. Servitor Backup treats the
 archive as exact bytes: it does not unpack, rename, re-encrypt or recompress a
 recovery ZIP.
 
 The privileged module CLI remains a profile repair and emergency fallback;
-new module installation already ensures local Neptune:
+new module installation already ensures local Servitor Backup:
 
 ```text
 sudo kernel-install backup
@@ -239,8 +242,8 @@ sudo chronos-install backup
 sudo saturn-install backup
 ```
 
-For a new application deployment, its installer ensures a healthy Neptune
-before completion. On an older or damaged host where Neptune is absent,
+For a new application deployment, its installer ensures a healthy Servitor Backup
+before completion. On an older or damaged host where Servitor Backup is absent,
 Settings may offer a scoped Initialize/repair through authenticated Servitor;
 it is not the normal first installation path. If a healthy instance already
 exists it is reused without a download, restart or duplicate installation.
@@ -304,7 +307,7 @@ instance ID, not an operator Access Key.
 ### 3.5 Host release-source connection
 
 Servitor stores its own Kernel URL and scoped Register-read credential under
-root ownership, separately from any consuming head. For Servitor, Neptune,
+root ownership, separately from any consuming head. For Servitor, Servitor Backup,
 Gryphon and Wyvern it queries validated `repositories.<component>.url` through
 this connection first. Only when Kernel is unreachable does it use the
 component's root TUI fallback URL. Each component's TUI section can set/change
@@ -324,16 +327,16 @@ heads and never read another service's `.env`.
    and a single-use setup code. The code expires after 15 minutes.
 2. On the target module host, open Settings → **Backup**.
 3. When the panel reports `Detected · not linked`, select **Initialize**,
-   then paste the code and confirm in the **Initialize Neptune** overlay.
+   then paste the code and confirm in the **Initialize Servitor Backup** overlay.
 4. The backend forwards only the setup code and its own registered service
    identity to Servitor. The setup code MUST NOT be persisted by the module.
 5. Servitor validates the exact module profile, exchanges the code with Saturn,
-   writes the scoped credentials, registers or repairs the project in Neptune
+   writes the scoped credentials, registers or repairs the project in Servitor Backup
    and restarts only the required local service when necessary.
 6. The UI polls the persisted initialization job through a service-authenticated
    status endpoint until a terminal state. A successful request is not a
    successful initialization.
-7. After `COMPLETED`, the module reloads Neptune status and confirms the expected
+7. After `COMPLETED`, the module reloads Servitor Backup status and confirms the expected
    pipeline set. `FAILED` shows the sanitized terminal reason and a retry path.
 
 The service entry is a card-local `Initialize` action, opening the common
@@ -350,7 +353,7 @@ is recreated is an expected reconnect state, not an automatic failure.
 
 ### 4.2 Per-module profiles
 
-| Module | Required Neptune registration | Successful postcondition |
+| Module | Required Servitor Backup registration | Successful postcondition |
 | --- | --- | --- |
 | Kernel | Recovery archive only, namespace `kernel` | Kernel archive project exists and is linked |
 | Chronos | Recovery archive only, namespace `chronos` | Chronos archive project exists and is linked |
@@ -372,9 +375,9 @@ The workers have independent execution state, retries and credentials and run
 concurrently. Volt and Mastermind expose one enabled switch and one hourly
 interval in their own Settings; a versioned `schedule-all` mutation commits the
 same values to both pipelines atomically. The UI MUST wait for the Servitor job
-to finish, reload Neptune state and verify both rows. If one pipeline is absent
+to finish, reload Servitor Backup state and verify both rows. If one pipeline is absent
 or has the wrong profile, the owning service reports partial configuration and
-offers **Repair Neptune pipelines**; it MUST NOT claim that backup is ready.
+offers **Repair backup pipelines**; it MUST NOT claim that backup is ready.
 
 ## 5. Backup Worker Operation
 
@@ -414,7 +417,7 @@ is shown as `Pending application` until the agent acknowledges it.
 The archive and mirror paths remain separate:
 
 - the module owns logical recovery format and restore semantics;
-- Neptune spools exact archive bytes, records size and SHA-256, and uploads with
+- Servitor Backup spools exact archive bytes, records size and SHA-256, and uploads with
   a stable idempotency key;
 - resumable upload continues from Saturn's accepted offset after restart;
 - archive completion requires a Saturn receipt before spool deletion;
@@ -483,13 +486,13 @@ that an older deployment's UI or APIs already support it.
 
 ### 5.4 Disconnecting a backup project
 
-The **Unlink Neptune agent** action in Kernel, Volt, Chronos, Saturn,
+The **Disconnect backup worker** action in Kernel, Volt, Chronos, Saturn,
 Laboratory and Mastermind Settings starts a durable, service-scoped Servitor job.
-Servitor prepares that project's Neptune registration for unlink, disables its
+Servitor prepares that project's Servitor Backup registration for unlink, disables its
 archive and mirror policies, and waits for accepted transfers to reach a safe
 boundary. Saturn revokes the project's producer and mirror/reader credentials,
 unused setup codes and pending commands while preserving stored archives and
-the reusable service identity. Neptune then removes only that registration;
+the reusable service identity. Servitor Backup then removes only that registration;
 Servitor invalidates only that client's local credential files.
 
 If Saturn cannot confirm revocation, the project remains paused in `unlinking`
@@ -556,22 +559,22 @@ receipt are verified before application mutation; health checks and rollback
 determine the terminal result. Shared-component updates omit this application
 backup gate, not release verification or state preservation.
 
-### 7.2 Servitor, Neptune, Gryphon and Wyvern
+### 7.2 Servitor, Gryphon and Wyvern
 
-All four host-wide release paths use the source order in section 3.5 and work
+These host-wide release paths use the source order in section 3.5 and work
 with no registered consumer. Servitor selects an exact compatible release,
 verifies the manifest and checksum, stages the artifact, performs the
 component-specific atomic replacement, restarts the component and verifies
 local health. The web client cannot supply a URL, executable path or command.
-The root TUI supports install/check/update for all three agents and
-check/self-update for Servitor. Service-facing Neptune release checks and
+The root TUI supports install/check/update for Gryphon and Wyvern and
+check/self-update for Servitor. Service-facing Servitor Backup release checks and
 updates are rejected.
 
 | Operation | Local Servitor route |
 | --- | --- |
-| Initialize/repair Neptune profile | `POST /v1/components/neptune-linux/initialize` |
-| Read Neptune initialization result | `GET /v1/components/neptune-linux/initializations/{id}` with the authenticated head identity |
-| Check/update Servitor Backup | Root-only `sudo servitor tui` host operation; service-facing routes reject release requests |
+| Initialize/repair Servitor Backup profile | `POST /v1/components/neptune-linux/initialize` |
+| Read Servitor Backup initialization result | `GET /v1/components/neptune-linux/initializations/{id}` with the authenticated head identity |
+| Update the integrated backup worker | Qualified Servitor package lifecycle; service-facing routes reject release requests |
 | Check/update Gryphon Linux | Root-only `sudo servitor tui` → operator `POST /v1/check` / `POST /v1/actions`; no service selection |
 | Check/update Wyvern | Root-only `sudo servitor tui` → operator `POST /v1/check` / `POST /v1/actions`; no service selection |
 | Install absent agent | Its own signed bootstrap, root TUI, or a consuming installer's narrow dependency ensure; local health is checked before optional enrollment |
@@ -602,7 +605,7 @@ ensure contract. Browser-facing module endpoints do not proxy shared
 check/update actions.
 
 Shared-agent release policy and fleet observation may remain central. Servitor,
-Neptune, Gryphon and Wyvern release checks and updates use the root TUI. Their
+Gryphon and Wyvern release checks and updates use the root TUI. Their
 service-facing APIs reject new release operations. Connection/status cards may
 retain visual groups for layout compatibility and explain the TUI path, but
 cannot check or install a release. Backup schedule authoring remains in the

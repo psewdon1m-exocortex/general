@@ -103,7 +103,7 @@ disabled, pending and error states preserve geometry. Every action is reachable
 by keyboard, every overlay traps and restores focus, and color is never the only
 status signal.
 
-## 2. Backup And Neptune Panel
+## 2. Backup And Servitor Panel
 
 The [Backup examples](./src/example%20-%20settings%20-%20backups/) define the
 visual grouping. The owning service controls its own schedules here.
@@ -120,33 +120,33 @@ Every module Backup card contains, in this order:
 3. **Restore snapshot** — `Browse local snapshot archive`, native picker
    inside the restore overlay, preflight and explicit replacement confirmation.
 
-The connected card displays `Unlink Neptune agent` in the reference position.
+The connected card displays `Disconnect backup worker` in the reference position.
 After confirmation, the service follows a durable scoped Servitor job through
 draining, credential revocation and completion. The card shows `unlinking`
 while the job is in progress, including after a page reload. Link is blocked;
 Unlink offers retry if the previous job failed. Servitor serializes lifecycle
 jobs. A failed job leaves the service paused for a safe retry. Other
-services and the shared Neptune daemon continue running. Stored Saturn archives
+services and the shared Servitor Backup daemon continue running. Stored Saturn archives
 remain available; a new setup code is required to reconnect this service.
 
 Manual snapshot download saves to the operator computer. The automatic
 pipeline uploads the service archive to storage on its schedule. Neither
-workflow retains a permanent archive on the application host. Check and update
-Neptune through `sudo servitor tui` on the host.
+workflow retains a permanent archive on the application host. Check the Servitor release through `sudo servitor tui` on the host. The
+qualified Servitor package carries the backup worker.
 
 ### 2.1 Status and action matrix
 
 | Observed state | Required text | Primary action |
 | --- | --- | --- |
-| Agent confirmed absent on an existing/damaged host | `Not installed`; local update-helper availability | `Initialize`/repair opens the scoped form; new service install must already have ensured local Neptune |
+| Agent confirmed absent on an existing/damaged host | `Not installed`; local update-helper availability | `Initialize`/repair opens the scoped form; new service install must already have ensured local Servitor Backup |
 | Installed, service missing | `Detected · not linked` | `Initialize` reuses the daemon and enrolls this service |
 | Job accepted/running | Current state and stable job ID | Disabled pending action; automatic polling |
 | Linked and complete | Storage binding, complete pipeline set and last observation | Enable/interval controls in the owning service Settings |
-| Required pipeline missing/wrong | `Partial configuration` and per-pipeline rows | `Repair Neptune pipelines` with scoped confirmation |
+| Required pipeline missing/wrong | `Partial configuration` and per-pipeline rows | `Repair backup pipelines` with scoped confirmation |
 | Unreachable with cached state | `Offline · last seen …` | Retry/reload without discarding job ID |
 | Terminal failure | Sanitized reason and failed state | Retry after correction |
 
-`Initialize` opens `Initialize Neptune` using section 8. Its protected
+`Initialize` opens `Initialize Servitor Backup` using section 8. Its protected
 setup-code field uses the enrollment protocol's 32-character format and
 15-minute lifetime; the application Access Key has no such restriction.
 The instruction links to authorized storage identity/setup-code management,
@@ -216,7 +216,7 @@ policy. It may display read-only desired/applied schedules and last results
 with a current approved link to the owning service's Backup card.
 It MUST NOT retain schedule editing, schedule enable toggles or explicit
 service backup-run buttons. A hidden old endpoint cannot remain an alternative
-operator write path that bypasses the service policy scope. Neptune release
+operator write path that bypasses the service policy scope. Servitor Backup release
 checks and updates are performed only through `sudo servitor tui` on the host.
 
 Privileged identity/quota/revocation actions still require owner authorization
@@ -283,7 +283,7 @@ the controls above define their current behavior.
 The [Updates panel](<./src/example - settings - updates/example - settings - updates.png>) defines the alignment for application
 version, local update-helper reachability, registry reachability and the
 full-width `Check for updates` action. It represents the application release
-path. Servitor, Neptune, Gryphon and Wyvern release checks and installs happen
+path. Servitor, Gryphon and Wyvern release checks and installs happen
 through the host TUI; service cards expose no shared-component update action.
 
 The permanent card contains:
@@ -323,7 +323,7 @@ Use the update overlay for the application's own release:
 
 The application's own installed version and the update helper's version are
 separate observations. Service Settings provide no check/install control for
-Servitor, Neptune, Gryphon or Wyvern; status and connection controls can remain
+Servitor, Gryphon or Wyvern; status and connection controls can remain
 where they serve the consumer workflow. Unused agents receive no misleading
 connected/update card.
 
@@ -352,7 +352,7 @@ states against the same measurements and acceptance matrix.
 
 ## 6. Copy, Feedback And Error Recovery
 
-- Use contextually labeled `Initialize`, `Repair Neptune pipelines`,
+- Use contextually labeled `Initialize`, `Repair backup pipelines`,
   `Link Gryphon function`, `Change Gryphon function`, `Check for updates` and
   `Install <application> <version>` consistently in their respective service
   workflows.
@@ -405,7 +405,7 @@ the ordinary browser workflow and does not replace the required UI controls.
 
 ## 8. Initialize Overlay Workflow
 
-Neptune uses the
+Servitor Backup uses the
 [shared Initialize overlay](./PART_01_INTERFACE_AND_INTERACTION_UNIFICATION.md#109-service-initialization-overlays).
 Gryphon uses its paired-adapter selection overlay. Gryphon and Wyvern keep
 their existing cards, while installation and registration/enrollment are
@@ -482,7 +482,7 @@ missing required pipeline and failed readiness verification. Never expose
 tokens, raw request headers, environment contents or unbounded command output.
 
 An installed daemon with failed enrollment remains installed. Retry reuses it.
-A partially registered multi-pipeline profile offers `Repair Neptune pipelines`
+A partially registered multi-pipeline profile offers `Repair backup pipelines`
 and lists the missing/incorrect owner-scoped parts before explicit confirmation.
 Preserve healthy pipelines, existing schedules, active transfers and every
 other consumer. Destructive replacement or revocation requires its own

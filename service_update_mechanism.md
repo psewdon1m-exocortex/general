@@ -23,7 +23,7 @@
   использует адрес выбранного компонента, сохранённый root-оператором в TUI.
 - **GitHub Releases** — источник квалифицированных релизов
   `<service>-v<MAJOR.MINOR.PATCH>`, manifest, подписи и deployment bundle.
-- **Хостовые компоненты** — общий Servitor, Neptune, Gryphon и Wyvern. Они
+- **Хостовые компоненты** — Servitor с воркером резервирования, Gryphon и Wyvern. Они
   обновляются через тот же daemon, но без backup данных приложения. Root TUI
   предоставляет проверку/обновление всех четырёх и установку трёх служб без
   зарегистрированного сервиса. Карточки сервисов не запускают их обновления.
@@ -55,7 +55,7 @@ Backend сервиса
  │
  │ проверяет сессию оператора и право на mutation
  │
- │ обращается к локальному Updater через Unix socket:
+ │ обращается к локальному Servitor через Unix socket:
  │ /run/exocortex/updater.sock
  │
  │ Host: updater.local
@@ -74,7 +74,7 @@ Backend сервиса
  │
  └─ GET  /v1/jobs/<job-id>
  ▼
-Updater Linux
+Servitor Linux
  │
  │ один root-daemon обслуживает все зарегистрированные heads на хосте
  │ проверяет токен именно указанного head
@@ -96,8 +96,8 @@ Updater Linux
  ▼
 Kernel Register (этот блок относится к релизу приложения)
  │
- │ Updater обращается с разрешённым credential этого приложения
- │ (для хостовых компонентов используется собственный credential Updater)
+ │ Servitor обращается с разрешённым credential этого приложения
+ │ (для хостовых компонентов используется собственный credential Servitor)
  │ и получает разрешённый источник релиза:
  │ repositories.<service>.url
  │
@@ -106,7 +106,7 @@ Kernel Register (этот блок относится к релизу прило
  ▼
 GitHub Releases
  │
- │ Updater ищет stable release:
+ │ Servitor ищет stable release:
  │ <service>-v<MAJOR.MINOR.PATCH>
  │
  │ draft, prerelease, чужой prefix, downgrade
@@ -212,7 +212,7 @@ Backend сервиса
         }
       }
  ▼
-Updater admission
+Servitor admission
  │
  ├─ повторно проверяет X-Updater-Token и head/service scope
  ├─ проверяет HMAC receipt тем же control token
@@ -226,7 +226,7 @@ Updater admission
  ▼
 Durable job
  │
- │ Updater сразу возвращает 202 и job ID
+ │ Servitor сразу возвращает 202 и job ID
  │
  │ metadata:
  │ /var/lib/updater/jobs/<job-id>.json
@@ -259,7 +259,7 @@ REQUESTED
 ## 5. Проверка релиза и установка
 
 ```text
-Updater release resolver
+Servitor release resolver
  │
  │ заново читает repositories.<service>.url из Kernel Register
  │ для хостового компонента действует отдельный порядок из раздела 7
@@ -271,7 +271,7 @@ Signed release assets
  ├─ <service>-release.json.sig.json
  └─ <service>-compose.tar.gz
  ▼
-Updater verification
+Servitor verification
  │
  ├─ проверяет RSA-PSS-SHA256 подпись manifest
  │    trust anchor:
@@ -330,7 +330,7 @@ Compose-сервис и не выполняет произвольные ком�
 Ошибка после MutationStarted
  │
  ▼
-Updater
+Servitor
  │
  ├─ переводит job в ROLLING_BACK
  ├─ использует исходный ZIP, который ещё находится в RAM
@@ -375,7 +375,7 @@ Backend сервиса
         "data_base64":"<saved-zip>"
       }
  ▼
-Updater
+Servitor
  │
  ├─ сверяет ZIP с backup_sha256 исходного job
  ├─ отклоняет любой другой архив
@@ -389,33 +389,34 @@ persistent volumes остаются установленными. Копия н�
 
 ## 7. Обновление общих helper-компонентов
 
-Servitor, Neptune, Gryphon и Wyvern являются общими компонентами хоста. Для них
+Servitor, Gryphon и Wyvern являются общими компонентами хоста. Для них
 нет backup gate приложения: они не заменяют данные конкретного сервиса. Их
 проверка и обновление выполняются через `sudo servitor tui` на том хосте, где
 установлен компонент. Из Settings сервиса обновляется только само приложение.
 Версии и доступность общих компонентов могут отображаться как состояние, но
 карточки сервисов и Saturn Synchronization не запускают проверку или установку.
 
-Для всех четырёх хостовых компонентов Servitor разрешает источник релиза через
+Для этих хостовых компонентов Servitor разрешает источник релиза через
 собственное машинное подключение к Kernel Register. Если подключение
 недоступно, берётся сохранённый в root TUI URL именно этого компонента. При
 доступном, но некорректном ответе Kernel или ошибке проверки релиза перехода
 на резервный URL нет. Адреса не зашиты в каталог Servitor и не заимствуются у
 head. Сам Servitor обновляется с нулём зарегистрированных сервисов; TUI также
-работает без них для установки/проверки/обновления Neptune, Gryphon и Wyvern.
+работает без них для установки, проверки и обновления Gryphon и Wyvern.
+Воркер резервирования входит в канонический пакет Servitor.
 Первый exact-version bootstrap может использовать свой проверенный manifest и
 запомнить свой URL как изменяемый резервный источник.
 
 ```text
-sudo updater tui на нужном хосте
+sudo servitor tui на нужном хосте
  │
- ├─ выбирает Updater / Neptune / Gryphon / Wyvern
+ ├─ выбирает Servitor / Gryphon / Wyvern
  ├─ проверяет версию через root-only операторский API
  │    POST /v1/check, без выбора приложения/head
  ├─ показывает точную доступную версию и источник релиза
  └─ после явного выбора версии отправляет POST /v1/actions
  ▼
-Updater host release resolver
+Servitor host release resolver
  │
  ├─ повторно разрешает и проверяет подписанный релиз и checksum
  ├─ создаёт durable host component job
@@ -423,13 +424,13 @@ Updater host release resolver
  └─ при ошибке возвращает прежние проверенные файлы/конфигурацию
 ```
 
-Отдельные блоки проверки/установки Servitor и Neptune удалены из сервисных
+Блоки релизных операций общих компонентов удалены из сервисных
 карточек Updates/Backups; у приложения остаётся собственный update flow.
 Сервисные запросы к Servitor `/v2/check` и `/v2/components/<component>/updates`
-для четырёх общих компонентов отклоняются. Старые сервисные маршруты
+для общих компонентов отклоняются. Старые сервисные маршруты
 `/v1/components/neptune-linux/check` и `/update` также отклоняются.
 Принятые ранее задания и их статус остаются наблюдаемыми; старый мост
-удалённого исполнения Neptune сохраняется для уже поставленных команд.
+удалённого исполнения прежнего агента сохраняется для уже поставленных команд.
 
 Gryphon: один экземпляр и одна версия на хосте. Он устанавливается собственным
 bootstrap, из TUI или синхронно установщиком Chronos/Saturn/Mastermind. Общая
@@ -454,22 +455,22 @@ Mastermind не запускают релизные операции; они в�
 Дальнейшие ветки:
 
 ```text
-Updater self-update
+Servitor self-update
  │
  ├─ сохраняет предыдущий binary
  ├─ атомарно устанавливает новый binary
  ├─ запускает отдельный systemd supervisor
- ├─ перезапускает updater.service
+ ├─ перезапускает servitor.service
  ├─ проверяет /v1/health через Unix socket
  └─ при ошибке возвращает предыдущий binary и снова запускает unit
 
-Neptune
+Servitor Backup
  │
- ├─ проверяет signed manifest и SHA-256 artifact
- ├─ атомарно заменяет neptuned и managed systemd unit
- ├─ daemon-reload + restart neptune.service
- ├─ проверяет /v1/health через /run/neptune/neptuned.sock
- └─ при ошибке восстанавливает binary/unit и перезапускает сервис
+ ├─ входит в канонический подписанный пакет Servitor
+ ├─ запускается через servitor-backup.service
+ ├─ сохраняет ранее зарегистрированные проекты и их credentials
+ ├─ использует прежний сокет /run/neptune/neptuned.sock
+ └─ проверяет health и оставляет возможность переходного отката
 
 Gryphon
  │
@@ -507,7 +508,7 @@ Mastermind Core
         "version":"<target-version>"
       }
  ▼
-Updater preparation
+Servitor preparation
  │
  ├─ разрешает и проверяет подписанный Mastermind manifest
  ├─ проверяет saved_copy_protocol = 2
@@ -531,7 +532,7 @@ Mastermind writer barrier
  ├─ хеширует его потоком
  └─ отправляет без полного buffering в память
  ▼
-Updater volatile spool
+Servitor volatile spool
  │
  ├─ POST /v1/heads/<head-id>/backup-spools
  │    {request_id, filename, size, sha256}
@@ -541,7 +542,7 @@ Updater volatile spool
  │    Content-Length: <exact-size>
  │
  └─ POST /v1/heads/<head-id>/backup-spools/<spool-id>/seal
-      └─ Updater повторно проверяет size и SHA-256
+      └─ Servitor повторно проверяет size и SHA-256
  ▼
 Sealed spool
  │
@@ -567,7 +568,7 @@ Mastermind Core
         "backup":{"spool_id":"<sealed-spool-id>"}
       }
  ▼
-Updater Mastermind apply
+Servitor Mastermind apply
  │
  ├─ убеждается, что подготовленный release не изменился
  ├─ вызывает Core:
@@ -664,9 +665,9 @@ POST <base>/jobs/<job-id>/rollback
 /var/lib/updater/register-<head-id>.json
   └─ проверенный cache Kernel Register
 
-root-owned конфигурация источников и Kernel machine connection Updater
+root-owned конфигурация источников и Kernel machine connection Servitor
   └─ fallback URL каждого хостового компонента и собственный credential;
-     точный путь закрепляется версионированным контрактом Updater
+     точный путь закрепляется версионированным контрактом Servitor
 
 RAM
   └─ обычный pre-update ZIP до завершения update/automatic rollback

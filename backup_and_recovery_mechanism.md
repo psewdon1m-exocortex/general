@@ -1,17 +1,21 @@
 # Механизм резервного сохранения и восстановления Exocortex
 
 Документ описывает фактически реализованный поток recovery-архивов между
-Settings проекта, локальным Neptune и Saturn, а также обратный поток
+Settings проекта, локальным Servitor Backup и Saturn, а также обратный поток
 восстановления проекта из сохранённого ZIP.
 
-Состояние реализации и схемы сверены по исходникам на 2026-10-01. Нормативные
+Поток архива и политика описаны по серверному контракту. После переноса
+Linux-воркер запускается как `servitor-backupd` в `servitor-backup.service`.
+Переход сохраняет ранее выданные credentials и identity проекта в Saturn.
+Совместимые пути, HTTP-заголовки и имена на диске сохраняют исходное написание.
+Нормативные
 требования к составу архива, безопасности ZIP и restore находятся в
 [Part 03. Backup And Recovery](./PART_03_BACKUP_AND_RECOVERY.md).
 
 ## 1. Что изменилось относительно старой схемы
 
 - Расписание редактируется в Settings самого проекта, но его authoritative
-  revision хранится в Saturn. Neptune является аутентифицированным relay и
+  revision хранится в Saturn. Servitor Backup является аутентифицированным relay и
   исполнителем политики.
 - Актуальные локальные маршруты — `/policy` и `/policy/runs`. Старые mutation
   routes `/schedule` и `/runs` возвращают HTTP 426.
@@ -24,14 +28,14 @@ Settings проекта, локальным Neptune и Saturn, а также о�
   переключатель и часовой интервал в Settings этих сервисов атомарно меняют
   расписания обеих линий; состояние и результаты показаны отдельно.
 - Saturn хранит authoritative policy, а экран Saturn Synchronization показывает
-  её состояние без редактирования расписания. Updater TUI также не задаёт
+  её состояние без редактирования расписания. Servitor TUI также не задаёт
   частоту бэкапов.
-- Проверка и установка релизов Neptune выполняются через `sudo updater tui`
-  на соответствующем хосте.
-- Registry Neptune расположен в `/var/lib/neptune/projects.json`, а не в
+- Общий выпуск Servitor и состояние локального воркера проверяют через
+  `sudo servitor tui`. Канонический подписанный пакет включает воркер.
+- Registry Servitor Backup расположен в `/var/lib/neptune/projects.json`, а не в
   `/etc/neptune/projects.json`.
 - Файлы credentials проекта находятся в `/etc/neptune/clients/`.
-- Текущая реализация Neptune передаёт Saturn chunks размером не более 1 МиБ,
+- Текущая реализация Servitor Backup передаёт Saturn chunks размером не более 1 МиБ,
   даже если локальный default и capabilities допускают больше.
 - Финальный путь Saturn включает namespace и, для не-default установки,
   `deploymentId`.
@@ -44,7 +48,7 @@ Settings проекта, локальным Neptune и Saturn, а также о�
 ## 2. Предварительное подключение проекта
 
 Отдельный host recovery Window создаётся в Saturn Synchronization как
-`Window recovery` и управляется из полной root TUI Updater. В независимо
+`Window recovery` и управляется из полной root TUI Servitor. В независимо
 зашифрованный scope `window` входит только публичная forced-command привязка
 ПК, включая явно пустую привязку. Восстановление заменяет её, проверяет
 fingerprint и запускает Window с закрытым доступом. Временные grants, live
@@ -56,12 +60,12 @@ fingerprint и запускает Window с закрытым доступом. �
 qualification остаются отдельными этапами.
 
 До настройки расписания проект должен быть enrolled в Saturn и зарегистрирован
-в единственном Neptune daemon данного Linux-хоста.
+в единственном Servitor Backup daemon данного Linux-хоста.
 
 Отвязка выполняется из карточки Backup самого сервиса. Backend передаёт в
-локальный Updater только свой зарегистрированный `project_id`; Updater создаёт
-наблюдаемую задачу и запрещает одновременную операцию жизненного цикла Neptune.
-Neptune атомарно выключает оба расписания и прекращает принимать новые задания,
+локальный Servitor только свой зарегистрированный `project_id`; Servitor создаёт
+наблюдаемую задачу и запрещает одновременную операцию жизненного цикла Servitor Backup.
+Servitor Backup атомарно выключает оба расписания и прекращает принимать новые задания,
 ожидает завершения уже принятых archive и mirror передач, удаляет только
 незавершённые локальные spool-файлы проекта и помечает их задачи как abandoned,
 затем через свой
@@ -69,7 +73,7 @@ scoped Saturn producer token отключает удалённую identity. Sat
 desired policy, завершает ожидающие команды и старые setup codes, инвалидирует producer token и
 mirror/reader device credentials. Запись service identity и уже сохранённые
 архивы остаются для повторного подключения с новым setup code. После
-подтверждения Saturn Neptune удаляет только регистрацию этого проекта; Updater
+подтверждения Saturn Servitor Backup удаляет только регистрацию этого проекта; Servitor
 заменяет локальные файлы credentials недействующими значениями и удаляет его
 `/etc/neptune/projects/<project>.env`. Общий daemon и другие проекты не
 затрагиваются. При недоступности Saturn задача завершается ошибкой, проект
@@ -84,13 +88,13 @@ Saturn → Backup/Synchronization enrollment
  │ оператор создаёт одноразовый setup code
  │ срок действия: 15 минут
  ▼
-Settings проекта → Initialize / Repair Neptune
+Settings проекта → Connect backup worker / Repair
  │
- │ передаёт setup code локальному Updater
+ │ передаёт setup code локальному Servitor
  ▼
-Updater Linux
+Servitor Linux
  │
- ├─ устанавливает или повторно использует общий neptuned
+ ├─ устанавливает или повторно использует общий servitor-backupd
  ├─ redeem-ит setup code в Saturn
  ├─ получает scoped producer identity:
  │    serviceId
@@ -108,9 +112,9 @@ Updater Linux
  │    /etc/neptune/projects/<project>.env
  │
  └─ выполняет:
-      neptuned register-project <project-id> <project-env-file>
+      servitor-backupd register-project <project-id> <project-env-file>
  ▼
-Neptune project registry
+Servitor Backup project registry
  │
  │ /var/lib/neptune/projects.json
  │
@@ -130,7 +134,7 @@ Neptune project registry
  │ чтобы новый credential inode гарантированно попал в контейнер
 ```
 
-Один `neptuned` обслуживает несколько проектов на хосте. Проекты имеют разные
+Один `servitor-backupd` обслуживает несколько проектов на хосте. Проекты имеют разные
 control, export и Saturn producer credentials и не могут управлять чужой
 политикой или записывать архивы в чужой namespace.
 
@@ -156,7 +160,7 @@ Backend проекта
  │
  │ проверяет operator session и mutation/CSRF authorization
  │
- │ обращается к локальному Neptune через Unix socket:
+ │ обращается к локальному Servitor Backup через Unix socket:
  │ /run/neptune/neptuned.sock
  │
  │ Host: neptune.local
@@ -178,7 +182,7 @@ Backend проекта
  │
  └─ GET /v1/projects/<deployment-id>/status
  ▼
-Neptune Linux
+Servitor Backup
  │
  ├─ находит точную registration по deployment-id
  ├─ читает соответствующий control token file
@@ -190,7 +194,7 @@ Kernel Register
  │
  │ Authorization: Bearer <KERNEL_SERVICE_TOKEN>
  │
- │ Neptune разрешает только нужные координаты Saturn:
+ │ Servitor Backup разрешает только нужные координаты Saturn:
  │ services.saturn.sni
  │ services.saturn.port
  │
@@ -251,7 +255,7 @@ Saturn policy database
 ```
 
 `revision` означает authoritative desired state в Saturn. `appliedRevision`
-означает revision, которую уже подтвердил Neptune. Сохранённое расписание не
+означает revision, которую уже подтвердил Servitor Backup. Сохранённое расписание не
 равно доказанному backup: UI отдельно показывает last seen, last success,
 NextRunAt, active state и latest error.
 
@@ -272,15 +276,15 @@ NextRunAt, active state и latest error.
 исполнение только после проверки новой applied revision.
 
 Ручное `Create and download snapshot` сохраняет ZIP на компьютере оператора.
-Оно не запускает Neptune и не заменяет автоматическую отправку в Saturn.
+Оно не запускает Servitor Backup и не заменяет автоматическую отправку в Saturn.
 Сервисные `POST .../policy/runs` отклоняют новые ручные отправки; `GET` history
 остаётся доступным для наблюдения. Браузер удаляет сохранённые подсказки
 повтора старых `POST .../runs`, чтобы не отправить их после обновления UI.
 
-## 4. Доставка policy и команд в Neptune
+## 4. Доставка policy и команд в Servitor Backup
 
 ```text
-Neptune RemoteControlWorker
+Servitor Backup RemoteControlWorker
  │
  │ каждые 15 секунд выполняет outbound check-in
  │ входящий порт на VPS не нужен
@@ -311,7 +315,7 @@ Saturn
  ├─ возвращает desired policy revision
  └─ возвращает до 20 pending commands с expiresAt
  ▼
-Neptune
+Servitor Backup
  │
  ├─ атомарно применяет более новую revision к projects.json
  ├─ сохраняет applied revision
@@ -326,7 +330,7 @@ Neptune
 ## 5. Создание recovery ZIP
 
 ```text
-Neptune BackupWorker
+Servitor Backup BackupWorker
  │
  ├─ каждые 30 секунд проверяет локальный NextRunAt
  ├─ либо завершает ранее принятый archive.run command
@@ -355,7 +359,7 @@ Neptune BackupWorker
  ├─ включает non-secret backup policy intent
  └─ не включает bearer tokens, setup codes, .env и plaintext secrets
  ▼
-Neptune ProjectBackupExporter
+Servitor Backup ProjectBackupExporter
  │
  ├─ принимает только loopback HTTP(S)
  ├─ ограничивает архив максимумом 8 ГиБ
@@ -363,7 +367,7 @@ Neptune ProjectBackupExporter
  ├─ требует progress не реже одного раза в 60 секунд
  └─ потоково записывает ответ без преобразования ZIP
  ▼
-Neptune spool
+Servitor Backup spool
  │
  ├─ создаёт файл mode 0600:
  │    /var/lib/neptune/spool/<project-id>-<run-id>.zip
@@ -375,7 +379,7 @@ Neptune spool
       /var/lib/neptune/neptune.db
 ```
 
-Neptune не открывает ZIP, не добавляет и не удаляет members, не перепаковывает,
+Servitor Backup не открывает ZIP, не добавляет и не удаляет members, не перепаковывает,
 не сжимает повторно и не меняет его формат. Saturn получает ровно те bytes,
 которые принимает ручной restore проекта.
 
@@ -397,7 +401,7 @@ exporting
 ## 6. Разрешение destination
 
 ```text
-Neptune Linux
+Servitor Backup
  │
  │ читает /etc/neptune/kernel.token
  │
@@ -406,7 +410,7 @@ Neptune Linux
  ▼
 Kernel Register
  │
- │ Neptune запрашивает только:
+ │ Servitor Backup запрашивает только:
  │ services.saturn.sni
  │ services.saturn.port
  │ services.saturn.paths.backup_ingest
@@ -414,9 +418,9 @@ Kernel Register
  │ services.<project>.backup.saturn_slug
  │
  │ POST /api/v1/register/resolve разрешает volt:// references
- │ реальные значения остаются в памяти Neptune
+ │ реальные значения остаются в памяти Servitor Backup
  ▼
-Neptune Linux
+Servitor Backup
  │
  │ отдельно читает локальный producer token:
  │ /etc/neptune/clients/<project-id>.saturn.token
@@ -425,7 +429,7 @@ Neptune Linux
 ```
 
 Изменение Register применяется только к новой работе и не перенаправляет уже
-идущую upload-сессию. В рамках процесса Neptune может продолжить с последним
+идущую upload-сессию. В рамках процесса Servitor Backup может продолжить с последним
 успешно разрешённым Saturn target; после полного рестарта resolved secrets
 должны быть снова получены через Kernel.
 
@@ -435,7 +439,7 @@ Neptune Linux
 Saturn Backup API
  │
  ├─ GET /api/v1/backups/capabilities
- │    └─ Neptune требует:
+ │    └─ Servitor Backup требует:
  │       schema = saturn.backup-ingest.capabilities.v1
  │       protocolVersion = 1
  │       resumable = true
@@ -465,7 +469,7 @@ Saturn Backup API
  │    Upload-Offset: <exact-offset>
  │    Content-Length: <exact-chunk-size>
  │    Content-Type: application/offset+octet-stream
- │    └─ текущий Neptune отправляет chunks не более 1 МиБ
+ │    └─ текущий Servitor Backup отправляет chunks не более 1 МиБ
  │
  └─ POST /api/v1/backups/<service-slug>/runs/<saturn-run-id>/complete
       Authorization: Bearer <PROJECT_SATURN_PRODUCER_TOKEN>
@@ -537,13 +541,13 @@ Saturn Files catalog
 ```
 
 Retention выбирается Saturn по policy producer identity. Reference defaults:
-7 daily, 4 weekly, 12 monthly и 3 yearly. Neptune не имеет права удалять
+7 daily, 4 weekly, 12 monthly и 3 yearly. Servitor Backup не имеет права удалять
 удалённые архивы.
 
-## 9. Завершение и retry в Neptune
+## 9. Завершение и retry в Servitor Backup
 
 ```text
-Neptune Linux
+Servitor Backup
  │
  │ сравнивает Saturn receipt с локальным spool:
  │ receipt.sizeBytes == local size
@@ -566,14 +570,14 @@ Neptune Linux
       └─ продолжает с Upload-Offset, подтверждённого Saturn
 ```
 
-При старте Neptune читает SQLite и возобновляет recoverable runs, если их spool
+При старте Servitor Backup читает SQLite и возобновляет recoverable runs, если их spool
 существует. Disabling schedule запрещает новые scheduled runs, но не уничтожает
 уже принятый upload. Orphan spool очищается только по journal state и bounded
 startup cleanup.
 
 ## 10. Ручной backup проекта
 
-Ручной download не проходит через Neptune и Saturn:
+Ручной download не проходит через Servitor Backup и Saturn:
 
 ```text
 Settings проекта → Create and download snapshot
@@ -593,14 +597,14 @@ authoritative данных. Отличается только transport destinat
 
 ```text
 Manual:    builder → browser
-Automatic: builder → Neptune spool → Saturn
-Update:    builder → browser ZIP download → Updater RAM/tmpfs
+Automatic: builder → Servitor Backup spool → Saturn
+Update:    builder → browser ZIP download → Servitor RAM/tmpfs
 Restore:   любой совместимый ZIP → project inspect/restore workflow
 ```
 
 ## 11. Восстановление проекта из Saturn backup
 
-Neptune и Saturn не интерпретируют доменные records проекта. Restore выполняет
+Servitor Backup и Saturn не интерпретируют доменные records проекта. Restore выполняет
 сам проект, потому что только его версия знает schema, migrations, write barrier
 и порядок восстановления.
 
@@ -703,7 +707,7 @@ Project restore engine
 Settings → Verify and resume restored policy
  │
  ▼
-Backend проекта → Neptune
+Backend проекта → Servitor Backup
  │
  ├─ GET /v1/projects/<deployment>/policy
  │
@@ -728,7 +732,7 @@ Saturn
  └─ завершает старые pending archive.run/mirror.run как
       policy_restored_pending_verification
  ▼
-Neptune verification
+Servitor Backup verification
  │
  ├─ HEAD <registered-project-export-url>
  │    Authorization: Bearer <PROJECT_EXPORT_TOKEN>
@@ -738,7 +742,7 @@ Neptune verification
  ├─ проверяет enrolled Saturn destination
  └─ при любой ошибке оставляет policy paused и journal сохранённым
  ▼
-Backend проекта → Neptune → Saturn
+Backend проекта → Servitor Backup → Saturn
  │
  └─ PUT policy
       {
@@ -747,11 +751,11 @@ Backend проекта → Neptune → Saturn
         "expectedRevision":<restored-revision>
       }
  ▼
-Saturn + Neptune
+Saturn + Servitor Backup
  │
  ├─ снимают paused
  ├─ создают следующую revision
- ├─ Neptune атомарно применяет её локально
+ ├─ Servitor Backup атомарно применяет её локально
  ├─ NextRunAt рассчитывается заново по восстановленному interval
  └─ pending journal удаляется только когда
       revision == appliedRevision и paused == false
@@ -766,7 +770,7 @@ Mastermind создаёт зашифрованный полный archive и с�
 writer barrier.
 
 ```text
-Neptune → Mastermind Core
+Servitor Backup → Mastermind Core
  │
  │ POST /api/internal/neptune/backup
  │ Authorization: Bearer <PROJECT_EXPORT_TOKEN>
@@ -784,7 +788,7 @@ Mastermind Core
       X-Mastermind-Generation: <generation>
       X-Content-SHA256: <sha256>
  ▼
-Neptune
+Servitor Backup
  │
  ├─ сверяет generation receipt с фактически записанным spool
  ├─ отправляет Saturn run с encrypted = true
@@ -794,7 +798,7 @@ Saturn commit
  │
  │ size/SHA-256 verified, receipt создан
  ▼
-Neptune → Mastermind Core
+Servitor Backup → Mastermind Core
  │
  └─ POST <export-url>/receipt
       Authorization: Bearer <PROJECT_EXPORT_TOKEN>
@@ -815,13 +819,13 @@ pre-restore safety backup.
 
 ```text
 /etc/neptune/clients/<project>.control.token
-  └─ Backend проекта → локальный Neptune control API
+  └─ Backend проекта → локальный Servitor Backup control API
 
 /etc/neptune/clients/<project>.export.token
-  └─ Neptune → loopback export endpoint проекта
+  └─ Servitor Backup → loopback export endpoint проекта
 
 /etc/neptune/clients/<project>.saturn.token
-  └─ Neptune → Saturn policy/check-in/backup API
+  └─ Servitor Backup → Saturn policy/check-in/backup API
 
 /var/lib/neptune/projects.json
   └─ registrations, applied policy revision, NextRunAt
@@ -850,7 +854,7 @@ Saturn # sync inner services/<namespace>/<deployment>/...
 - project control token не является export или Saturn producer token;
 - каждый producer token ограничен одной service/deployment identity;
 - Kernel service token разрешает только Register values, а не backup upload;
-- Neptune транспортирует opaque ZIP и не отвечает за доменную корректность
+- Servitor Backup транспортирует opaque ZIP и не отвечает за доменную корректность
   restore;
 - Saturn проверяет transport integrity и quotas, но не выполняет application
   restore;
@@ -862,7 +866,7 @@ Saturn # sync inner services/<namespace>/<deployment>/...
 
 - `neptune/docs/service-owned-policy.md` — актуальный policy contract;
 - `neptune/docs/PROJECT_INTEGRATION.md` — регистрация проекта;
-- `neptune/src/Neptune.Linux/Program.cs` — Unix-socket API Neptune;
+- `neptune/src/Neptune.Linux/Program.cs` — Unix-socket API Servitor Backup;
 - `neptune/src/Neptune.Linux/ServicePolicyClient.cs` — relay policy в Saturn;
 - `neptune/src/Neptune.Linux/RemoteControlWorker.cs` — check-in и command queue;
 - `neptune/src/Neptune.Linux/BackupWorker.cs` — scheduler, retry и upload flow;

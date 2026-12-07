@@ -1,6 +1,9 @@
 # Part 13. Host Dependencies And New Component Contract
 
-The [Servitor migration decision](./decisions/2026-12-06-servitor-migration.md) defines the published bridge for the existing Servitor and Neptune Linux host roles. The current wire and recovery contracts remain compatible during rollout.
+The [Servitor migration decision](./decisions/2026-12-06-servitor-migration.md)
+covers the former Updater and Neptune Linux host roles. Use the signed bridge
+and retain compatible installer inputs until each consumer qualifies the
+canonical Servitor release. Preserve deployed identities and recovery formats.
 
 ## Approved outdoor agent exception — 2026-10-05
 
@@ -146,7 +149,7 @@ explicit migration or repair, not silent rebinding.
 ## 5. Example: add an application service at Volt's layer
 
 `example-app` is an illustrative name and **not** an existing manifest schema
-or CLI command. Suppose it needs backups through Neptune and no messaging or
+or CLI command. Suppose it needs backups through Servitor Backup and no messaging or
 LLM gateway. Its proposed dependency declaration is:
 
 ```yaml
@@ -159,20 +162,20 @@ host_dependencies:
 
 The implementer MUST:
 
-1. Add `example-app → Neptune` to this matrix and Servitor's allow-listed
-   capability map; document its Neptune profile, minimum compatible versions
+1. Add `example-app → Servitor Backup` to this matrix and Servitor's allow-listed
+   capability map; document its Servitor Backup profile, minimum compatible versions
    and any Kernel/Saturn enrollment scopes.
 2. Publish its own exact-version bootstrap, signing key, signed manifest and
-   bundle. Pin the tested Servitor and Neptune installer artifacts by version and
+   bundle. Pin the tested Servitor package and any compatibility installer dependencies by version and
    digest. Keep its own `.env`, rollback and application state separate.
 3. During install, ensure/reuse one Servitor, register only its own scoped head,
-   ensure/reuse one healthy Neptune synchronously, create only its Neptune
+   ensure/reuse one healthy Servitor Backup synchronously, create only its Servitor Backup
    client profile and report installed/reused versions. A missing Saturn code
    leaves that profile pending, while the local installation remains valid.
 4. Use its Settings card for its own backup configuration; use typed scoped
    Servitor operations for its permitted client/profile actions. Host-wide
    release source and administrative agent updates belong to root TUI.
-5. Test empty host, existing Servitor/Neptune, second consumer, offline Kernel,
+5. Test empty host, an existing Servitor host with a registered backup worker, second consumer, offline Kernel,
    pending setup code, incompatible agent, concurrent install, failed health and
    rollback. The application cannot edit fallback URLs or another profile.
 
