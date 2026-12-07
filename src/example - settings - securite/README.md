@@ -1,6 +1,6 @@
 # example - settings - securite
 
-Source code for the project runtime in [general](../../README.md).
+Reference material for the matching implementation and interface guides in [general](../../README.md).
 
 ## Contents
 

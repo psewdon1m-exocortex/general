@@ -4,59 +4,50 @@ The production set is Chronos, Gryphon, Hyperion, Kernel, Laboratory, Saturn,
 Servitor, Volt, Window and Wyvern. General publishes the engineering
 documentation. The source pinner uses exact tags and authenticated digests.
 
-## Starting stable releases
+## Verified stable releases
 
-GitHub releases verified at the start of the December 2026 integration work.
+GitHub latest for the services was verified on 2026-12-08. This matrix is
+prepared for General `general-v0.0.4`.
 
-| Project | Observed stable/latest |
+| Project | Verified stable/latest |
 | --- | --- |
-| Chronos | [`chronos-v0.2.9`](https://github.com/psewdon1m-exocortex/chronos/releases/tag/chronos-v0.2.9) |
-| General | [`v0.0.2`](https://github.com/psewdon1m-exocortex/general/releases/tag/v0.0.2) |
+| Chronos | [`chronos-v0.2.11`](https://github.com/psewdon1m-exocortex/chronos/releases/tag/chronos-v0.2.11) |
+| General | [`general-v0.0.4`](https://github.com/psewdon1m-exocortex/general/releases/tag/general-v0.0.4) |
 | Gryphon | [`gryphon-v0.1.10`](https://github.com/psewdon1m-exocortex/gryphon/releases/tag/gryphon-v0.1.10) |
 | Hyperion | [`hyperion-v0.3.0`](https://github.com/psewdon1m-exocortex/hyperion/releases/tag/hyperion-v0.3.0) |
-| Kernel | [`kernel-v0.4.1`](https://github.com/psewdon1m-exocortex/kernel/releases/tag/kernel-v0.4.1) |
-| Laboratory | [`laboratory-v0.2.8`](https://github.com/psewdon1m-exocortex/laboratory/releases/tag/laboratory-v0.2.8) |
+| Kernel | [`kernel-v0.4.5`](https://github.com/psewdon1m-exocortex/kernel/releases/tag/kernel-v0.4.5) |
+| Laboratory | [`laboratory-v0.2.10`](https://github.com/psewdon1m-exocortex/laboratory/releases/tag/laboratory-v0.2.10) |
 | Saturn | [`saturn-v0.2.20`](https://github.com/psewdon1m-exocortex/saturn/releases/tag/saturn-v0.2.20) |
-| Servitor | [`updater-v0.6.23`](https://github.com/psewdon1m-exocortex/servitor/releases/tag/updater-v0.6.23) |
-| Volt | [`volt-v0.2.12`](https://github.com/psewdon1m-exocortex/volt/releases/tag/volt-v0.2.12) |
-| Window | [`window-v0.0.6`](https://github.com/psewdon1m-exocortex/window/releases/tag/window-v0.0.6) |
-| Wyvern | [`wyvern-v0.0.8`](https://github.com/psewdon1m-exocortex/wyvern/releases/tag/wyvern-v0.0.8) |
+| Servitor | [`servitor-v0.6.27`](https://github.com/psewdon1m-exocortex/servitor/releases/tag/servitor-v0.6.27) |
+| Volt | [`volt-v0.2.14`](https://github.com/psewdon1m-exocortex/volt/releases/tag/volt-v0.2.14) |
+| Window | [`window-v0.0.7`](https://github.com/psewdon1m-exocortex/window/releases/tag/window-v0.0.7) |
+| Wyvern | [`wyvern-v0.0.9`](https://github.com/psewdon1m-exocortex/wyvern/releases/tag/wyvern-v0.0.9) |
 
-## Compatibility checks
+## Release requirements
 
-- A consumer's build pin identifies the exact dependency tag, artifact and
-  digest that passed its qualification. Check these together before publishing.
-- Servitor's transition release is discoverable through the previously
-  installed release selector. A canonical tag is qualified separately before
-  selecting it as latest.
-- Keep the Windows sync and Linux backup identities distinct. Existing
-  Saturn registrations and Windows profiles remain readable across transitions.
-- General is also pinned by its exact source commit and, where used, the
-  published known-problem catalog digest.
+- For consumers of Servitor, the canonical pin is `servitor-v0.6.27`.
+  Verify the tag, archive, signed manifest and expected digest together.
+  Older release selectors can reach that family through the signed
+  [0.6.26 bridge](https://github.com/psewdon1m-exocortex/servitor/releases/tag/updater-v0.6.26).
+  Its host preparation preserves the adopted systemd alias. The 0.6.25 tag
+  was stopped before publication.
+- Chronos and the next Saturn candidate use the qualified Gryphon 0.1.10
+  archive. Laboratory uses the qualified Wyvern 0.0.9 archive. The Saturn
+  candidate tests Kernel 0.4.5 and Volt 0.2.14 at their exact release commits.
+- Keep the Windows sync and Linux backup identities distinct. Installed
+  Saturn connections keep their existing registrations. Compatibility unit
+  aliases and signed historical packages remain available to older installs.
+  General inputs are locked by their reviewed source commit and catalog digest.
+- Kernel, Volt, Chronos and Laboratory include recovery of pending browser
+  enrollment hints across the visible naming change. The hint carries the
+  existing request ID and its recovery requires no new enrollment.
 
-## December integration candidates
+## Candidates awaiting release acceptance
 
-| Project | Next candidate | Reuses an existing public tag |
-| --- | --- | --- |
-| Chronos | chronos-v0.2.10 | No |
-| Gryphon | gryphon-v0.1.11 | No |
-| Hyperion | hyperion-v0.3.1 | No |
-| Kernel | kernel-v0.4.4 | No |
-| Laboratory | laboratory-v0.2.9 | No |
-| Saturn | saturn-v0.2.21 | No |
-| Servitor | servitor-v0.6.27 | No |
-| Volt | volt-v0.2.13 | No |
-| Window | window-v0.0.7 | No |
-| Wyvern | wyvern-v0.0.9 | No |
+| Candidate | Missing release evidence |
+| --- | --- |
+| Gryphon 0.1.11 | Exact candidate Part 12 results and current dispositions |
+| Hyperion 0.3.1 | Native acceptance of the exact Authenticode-signed Windows package for install, update, profiles and rollback |
+| Saturn 0.2.21 | Source-bound Package 8 qualification, exact release image acceptance and stable publisher checks |
 
-The replacement bridge for adopted installations is Servitor 0.6.26, which
-uses the legacy tag prefix. Its host preparation preserves the adopted systemd
-alias. The first canonical tag 0.6.25 was stopped before publication.
-Consumers qualify the exact tag, archive, signed manifest and deployment
-contract. Pin the verified tuple together. Building from main or observing a
-tag without an accepted published release does not establish compatibility.
-
-The accepted Hyperion Windows release is 0.3.0. A later stable release requires
-the signed candidate's Windows install/update, profile and rollback acceptance.
-Legacy Linux backup packets are kept as recovery inputs while consumer
-installers migrate to the Servitor worker.
+Published release state and deployment state are tracked independently.

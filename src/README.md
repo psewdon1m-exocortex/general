@@ -1,6 +1,6 @@
 # src
 
-Source code for the project runtime in [general](../README.md).
+Reference screenshots and technical examples for the engineering guides in [general](../README.md).
 
 ## Contents
 
