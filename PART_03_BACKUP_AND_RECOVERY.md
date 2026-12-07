@@ -4,7 +4,7 @@
 
 The operator decision in [Synchronization enrollment](./decisions/2026-10-05-synchronization-enrollment.md) supersedes older descriptions of mandatory paired channels and manual host archive passwords for these workflows.
 
-Host recovery derives its identity label from the selected component and Server ID. Updater resolves Saturn's HTTPS origin with its own Kernel machine principal; a saved origin is an outage fallback, and an explicit advanced override remains available. Authorization denial or incomplete Register data must not silently use the fallback. New scoped archives use independent persistent 256-bit generated service keys. The operator exports a private key file for off-host recovery; keys do not enter ordinary API responses, Register or job logs. Legacy passphrase archives remain readable.
+Host recovery derives its identity label from the selected component and Server ID. Servitor resolves Saturn's HTTPS origin with its own Kernel machine principal; a saved origin is an outage fallback, and an explicit advanced override remains available. Authorization denial or incomplete Register data must not silently use the fallback. New scoped archives use independent persistent 256-bit generated service keys. The operator exports a private key file for off-host recovery; keys do not enter ordinary API responses, Register or job logs. Legacy passphrase archives remain readable.
 
 Volt and Mastermind registration selects archive, mirror or both, with at least one capability. The producer/control credential exists for policy and check-in in every profile, but a mirror-only credential cannot create, inspect, upload or complete archive runs. Archive-only profiles have no mirror or resource-reader device. Mastermind's reader is enrolled with its vault mirror. Service Settings edit only the selected schedules; paired profiles retain the single combined scheduling control.
 
@@ -163,7 +163,7 @@ Kernel, Chronos, Saturn and Laboratory use the basic recovery ZIP schedule.
 Volt and Mastermind have archive and mirror pipelines with independent
 execution status; one enabled control and hourly interval in the owning
 service Settings atomically update both schedules. Saturn Synchronization
-shows policy state without an editor, and Updater TUI does not set the backup
+shows policy state without an editor, and Servitor TUI does not set the backup
 interval. The implemented flow is detailed in
 [Backup and recovery mechanism](./backup_and_recovery_mechanism.md).
 If the authoritative policy is stored through a control-plane backend, the

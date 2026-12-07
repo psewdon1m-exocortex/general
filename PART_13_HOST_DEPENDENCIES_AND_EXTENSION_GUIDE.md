@@ -1,10 +1,10 @@
 # Part 13. Host Dependencies And New Component Contract
 
-The [Servitor migration decision](./decisions/2026-12-06-servitor-migration.md) defines the published bridge for the existing Updater and Neptune Linux host roles. The current wire and recovery contracts remain compatible during rollout.
+The [Servitor migration decision](./decisions/2026-12-06-servitor-migration.md) defines the published bridge for the existing Servitor and Neptune Linux host roles. The current wire and recovery contracts remain compatible during rollout.
 
 ## Approved outdoor agent exception — 2026-10-05
 
-Pluto is outside the internal application/shared-agent dependency matrix. Its [approved contract](./decisions/2026-10-05-pluto-outdoor.md) explicitly permits independent Linux installation, its own TUI and signed self-update, without ensuring Servitor or Neptune. It uses a restricted Kernel Outdoor service token for discovery and a separately enrolled Saturn folder capability for data. Synchronization fleet observation does not create a Neptune dependency.
+Pluto is outside the internal application/shared-agent dependency matrix. Its [approved contract](./decisions/2026-10-05-pluto-outdoor.md) explicitly permits independent Linux installation, its own TUI and signed self-update, without installing Servitor. It uses a restricted Kernel Outdoor service token for discovery and a separately enrolled Saturn folder capability for data. Synchronization fleet observation does not require a host backup worker.
 
 This Part defines the installation graph for Linux hosts and the contract for
 adding an application service or a shared host agent. It applies alongside
@@ -24,7 +24,7 @@ release/enrollment is a migration gap, not an alternative contract.
 | Other shared host agents | Gryphon, Wyvern, Window | At most one local instance of each per Linux host | Each owns its runtime, identity and host configuration. |
 | Application services | Kernel, Volt, Chronos, Saturn, Laboratory, Perimetr, Mastermind | Independent service deployments | Each owns its application state and service head. The installer ensures Servitor and each declared host agent before reporting installation success. |
 
-Neptune Windows has a separate client lifecycle and is outside this Linux host
+Hyperion for Windows has a separate client lifecycle and is outside this Linux host
 matrix. An explicitly configured remote Wyvern placement is a separate mode;
 local Wyvern is the default dependency for its consumers. An application never
 owns or uninstalls a shared host agent. Adding another consumer adds only that

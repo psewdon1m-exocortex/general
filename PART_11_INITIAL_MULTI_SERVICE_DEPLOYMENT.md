@@ -11,13 +11,13 @@ This profile is governed by the [Part 00 documentation authority](./PART_00_SYST
 
 ## Scope and trust
 
-Kernel, Volt and Saturn are main services. Updater, Neptune, Gryphon and Wyvern
+Kernel, Volt and Saturn are main services. Servitor, Servitor Backup, Gryphon and Wyvern
 are per-host singletons. In this profile Saturn consumes Gryphon; Kernel and
 Volt do not. Head applications use authenticated typed
-Updater operations. They receive no Docker socket, sudo or Gryphon admin socket.
+Servitor operations. They receive no Docker socket, sudo or Gryphon admin socket.
 
 The discovery bootstrap exceptions, when configured, are the protected Kernel
-origin and scoped machine credential of Updater on a host, applicable service-owned
+origin and scoped machine credential of Servitor on a host, applicable service-owned
 Kernel credentials, and Kernel's protected Volt bootstrap origin/token.
 Subsequent secret resolution and generated cross-service URLs use current Kernel
 Register values. Kernel stores references, metadata and its local trust material;
@@ -44,7 +44,7 @@ service-defined shape policy.
 `kernel/data/defaults/register.json` contains the initial-profile repository
 keys and Gryphon webhook origin. Empty references are unconfigured state, not
 deployable values. Host-agent first installation does not wait for all of
-these entries: Updater uses its own Kernel connection first, and a component-
+these entries: Servitor uses its own Kernel connection first, and a component-
 specific root TUI fallback URL when Kernel is unavailable. Production coordinates and secret
 values must never be invented by an installer. Store real values in Volt, then use
 Kernel's profile API or `scripts/bootstrap-register.mjs` to import references and
@@ -53,37 +53,38 @@ Register revision remains restorable. The broader seed is preserved separately.
 
 ## Releases and host preparation
 
-The former coordinated-deployment baseline required Updater `0.4.3` or newer;
+The former coordinated-deployment baseline required Servitor `0.4.3` or newer;
 it does not establish compatibility with the new host dependency contract.
-The implementing releases MUST declare and test their actual minimum Updater.
-Every consuming repository MUST pin the exact tested Updater version in
-`.release/updater.version`; release that exact `updater-vMAJOR.MINOR.PATCH`
-artifact before publishing a consuming service bundle. A project pin may move
+The implementing releases MUST declare and test their actual minimum Servitor.
+Every consuming repository MUST pin the exact tested Servitor version, release
+tag and asset digests. The pin may use `updater-vMAJOR.MINOR.PATCH` for a signed
+bridge or `servitor-vMAJOR.MINOR.PATCH` for a canonical release. Publish and
+verify the pinned dependency before publishing a consuming service bundle. A project pin may move
 forward after compatibility verification but MUST NOT silently fall below the
 profile minimum. The root installer
 prepares fixed helper identities, directories, CLI links and systemd unit links
-before starting Updater's restricted service. Healthy existing agents are reused.
-Kernel, Volt and Saturn installers synchronously ensure Neptune; Saturn also
+before starting Servitor's restricted service. Healthy existing agents are reused.
+Kernel, Volt and Saturn installers synchronously ensure a compatible backup worker; Saturn also
 ensures Gryphon. They use verified pinned first-install bundles when Kernel or
 TUI fallback is not configured, wait for each local daemon's health and reuse
-healthy instances. Background reconciliation remains a repair path. Updater
+healthy instances. Background reconciliation remains a repair path. Servitor
 and each agent also install from their own exact-version bootstrap on a clean
 host; root TUI can install/check/update agents without a registered head.
-Gryphon adapter registration/pairing occurs through `sudo updater tui`;
+Gryphon adapter registration/pairing occurs through `sudo servitor tui`;
 Saturn Settings selects an already paired adapter. Saturn is never the release
 configuration source for the shared Gryphon instance.
 Gryphon release bundles include an architecture-specific Node runtime covered by
 the artifact digest and manifest signature.
 
-Kernel, Volt, Updater, Neptune, Pluto and Gryphon manifests require RSA-PSS-SHA256,
-3072-bit or stronger signing keys. The compatible Saturn Updater manifest uses
+Kernel, Volt, Servitor, Neptune, Pluto and Gryphon manifests require RSA-PSS-SHA256,
+3072-bit or stronger signing keys. The compatible Saturn Servitor manifest uses
 the same contract; Saturn's existing Ed25519 installer manifest is retained.
 The detached envelope is `<manifest>.sig.json`. Every repository stores its own
 private release-signing key in protected GitHub Secrets. Only its
 service-qualified `service-vMAJOR.MINOR.PATCH` tag-triggered release signing job
 receives that secret; the job signs the manifest, derives
 the public counterpart and embeds only the public key in that service's
-versioned `bootstrap.sh`. Windows Neptune ships its verifier public key in the
+versioned `bootstrap.sh`. Hyperion for Windows ships its verifier public key in the
 signed distribution.
 
 On a clean host the service bootstrap atomically creates
@@ -104,7 +105,7 @@ imply that a protected GitHub release job has signed or published the artifacts.
 
 Saturn updates replace app/worker and web images together, migrate the database,
 then verify health. Rollback restores the previous image pair and snapshot before
-starting the older application. Updater self replacement runs in a supervised
+starting the older application. Servitor self replacement runs in a supervised
 process that survives restarting the daemon and verifies the resulting version.
 
 ## Public authenticated exposure
@@ -136,8 +137,8 @@ operator settings. Saturn recovery applies validated runtime public configuratio
 and storage profile settings with database rollback. External host credentials
 must be provisioned before restore; incompatible storage access fails preflight.
 
-The encrypted helper profile contains Neptune configuration, journal and spool,
-Gryphon database, tokens, bindings and pepper, and Updater job/rollback history.
+The encrypted helper profile contains backup worker configuration, journal and spool,
+Gryphon database, tokens, bindings and pepper, and Servitor job/rollback history.
 It excludes executable code, release trust keys, systemd units and main-service
 deployment environments. Install trusted binaries and register target heads first.
 Host-wide recovery is delegated only to a Saturn head explicitly granted
@@ -160,7 +161,7 @@ or service backup-run button. Migrate existing enabled states, intervals,
 revisions and active work through the single-writer handover in
 [Part 09 section 5](./PART_09_SERVICE_AGENTS_DEPLOYMENT_AND_LIFECYCLE.md#5-ongoing-neptune-interaction).
 Remote commands expire
-after seven days. Neptune/Gryphon retain bounded journal/deduplication history,
+after seven days. The backup worker and Gryphon retain bounded journal/deduplication history,
 clear completed payloads and apply backpressure at capacity. A queued command or
 accepted installation is not a successful terminal outcome.
 

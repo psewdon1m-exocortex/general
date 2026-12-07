@@ -44,7 +44,7 @@ malicious mutable bootstrap script.
 The first command prepares files; it does not pretend that unknown operator
 inputs can be guessed safely. It ends by printing the exact `.env` location,
 the section the operator may edit and the exact local command for installation.
-For Updater and shared host agents whose local install needs no operator input,
+For Servitor and shared host agents whose local install needs no operator input,
 the exact-version bootstrap MAY complete verified local installation in that
 command. It reports any later upstream/client setup as pending rather than
 inventing credentials. Application installers retain the explicit input step
@@ -229,8 +229,8 @@ execution. A shared host agent is
 installed once and reused; later module enrollment adds only the module-scoped
 profile and credentials.
 
-Updater can be bootstrapped on an otherwise empty host. A shared host agent's
-own exact-version bootstrap ensures/reuses Updater, then installs its signed
+Servitor can be bootstrapped on an otherwise empty host. A shared host agent's
+own exact-version bootstrap ensures/reuses Servitor, then installs its signed
 runtime without requiring Kernel, another agent or a consumer head. Root TUI
 offers the same standalone install/check/update path. Bottom-up deployment may
 stop at `installed, configuration pending`; a later consuming installer
@@ -318,9 +318,9 @@ permission to add coturn as a generic dependency.
 - [ ] Compose configuration is validated before start.
 - [ ] A bounded loopback and, where required, public health check gates success.
 - [ ] Re-running bootstrap cannot overwrite an existing deployment silently.
-- [ ] Updater and each shared host agent can install on a clean Linux host
+- [ ] Servitor and each shared host agent can install on a clean Linux host
       through its own exact-version bootstrap; an agent bootstrap ensures one
-      Updater and does not require a consumer head or neighboring agent.
+      Servitor and does not require a consumer head or neighboring agent.
 - [ ] Each application installer synchronously ensures and health-checks only
       its declared host agents, reuses existing instances and reports any
       external connection that remains pending.

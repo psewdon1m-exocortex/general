@@ -813,7 +813,7 @@ explicit unavailable/stale state instead of a fabricated value.
 Uptime is measured with a monotonic clock from the start of the currently
 running application/service process. It resets when that service process,
 container or deployed instance restarts, even if the host did not reboot. Host
-boot age, `/proc/uptime`, reverse-proxy uptime, database uptime and Updater
+boot age, `/proc/uptime`, reverse-proxy uptime, database uptime and Servitor
 uptime MUST NOT be substituted. In a multi-process service, the Dashboard uses
 the uptime reported by the active operator-facing service/API instance and
 labels any separately shown worker uptime explicitly.
@@ -1115,14 +1115,14 @@ the adapter-selection overlay; choosing a ready, paired adapter applies its veri
 Telegram account to this service immediately. Each service has one selected adapter,
 and the same adapter can be selected again to restore a revoked service binding.
 Adapter registration, the one-time Telegram `/link CODE` pairing, and shared
-Gryphon version checks/updates use `sudo updater tui`; these controls are
+Gryphon version checks/updates use `sudo servitor tui`; these controls are
 absent from service Settings. The service card never issues another `/link`.
 Neptune retains its scoped Initialize workflow. The `Wyverne Connection` card
 in Laboratory and Mastermind now shows one Adapter-binding group with local
 gateway and active-Adapter status, a safe active name and one link/change action.
 The action opens this service's Adapter-choice overlay. Wyvern installation,
 client enrollment, shared release checks/updates and Adapter administration
-run through `sudo updater tui`; they have no competing controls in these cards.
+run through `sudo servitor tui`; they have no competing controls in these cards.
 Laboratory keeps its original visual language for the card and overlay.
 Function linking and revocation follow the [Part 10 state matrix](./PART_10_SERVICE_AGENTS_UI_AND_OPERATOR_WORKFLOWS.md).
 
@@ -1144,8 +1144,8 @@ publication information, release notes, compatibility and backup readiness,
 then exposes the explicit update-initiation button. Merely discovering a
 release never starts installation. Detailed trust, rollback and machine-state
 requirements are defined in [Part 05](./PART_05_CI_RELEASES_AND_LOCAL_UPDATES.md).
-The application update path uses the browser overlay. Updater, Neptune,
-Gryphon and Wyvern release checks and installs run only in `sudo updater tui`
+The application update path uses the browser overlay. Servitor, Neptune,
+Gryphon and Wyvern release checks and installs run only in `sudo servitor tui`
 on the host; service Settings provide no update action for these shared
 components.
 
@@ -2706,12 +2706,12 @@ Groups appear in this order:
    group `System snapshot`; the service card names the restore action explicitly.
 
 The connected state shows a red `Unlink Neptune agent` button. Confirmation
-starts a service-scoped Updater job: Neptune stops new archive and mirror work,
+starts a service-scoped Servitor job: the backup worker stops new archive and mirror work,
 waits for accepted transfers, asks Saturn to revoke that service's producer,
 mirror and reader credentials, then removes only that service's registration.
 The shared daemon and other services remain connected; saved Saturn archives
 remain available. During `unlinking`, Link is blocked and Unlink offers retry
-if the previous job failed; Updater serializes lifecycle jobs. Reconnection
+if the previous job failed; Servitor serializes lifecycle jobs. Reconnection
 requires a fresh setup code.
 
 Initialization is shown when the agent is absent or this service is not
@@ -2734,7 +2734,7 @@ profiles preserve their actual values. Enabling or changing interval does not
 start a backup immediately. Show desired/applied policy, next run, last success and
 current job/error near the controls without exposing credentials. Central
 storage no longer owns editable schedule controls. Neptune release checks and
-updates are available only through `sudo updater tui` on the host. Semantics and handover are
+updates are available only through `sudo servitor tui` on the host. Semantics and handover are
 in [Part 10 section 2](./PART_10_SERVICE_AGENTS_UI_AND_OPERATOR_WORKFLOWS.md#2-backup-and-neptune-panel).
 
 #### 10.5.4 Updates Card
@@ -2742,14 +2742,14 @@ in [Part 10 section 2](./PART_10_SERVICE_AGENTS_UI_AND_OPERATOR_WORKFLOWS.md#2-b
 ![Updates card reference for the application release](<./src/example - settings - updates/example - settings - updates.png>)
 
 The card contains only the application release action and its status. The
-removed Updater version block does not reserve space; card height follows its
+removed Servitor version block does not reserve space; card height follows its
 content.
 
 `Update pipeline` describes release discovery and the local executor.
 Application version appears first, its value in accent. Show update-helper
 and registry reachability as separate rows. The first check action targets the
-application. Updater release checks and self-updates use `sudo updater tui` on
-the host; the service GUI has no separate Updater version or update controls.
+application. Servitor release checks and self-updates use `sudo servitor tui` on
+the host; the service GUI has no separate Servitor version or update controls.
 An unavailable observation is not a fabricated version or healthy zero. The
 application action opens the [section 10.8 update overlay](#108-update-dialog-templates)
 and downloads the full ZIP before submitting the update.
@@ -2769,7 +2769,7 @@ permanent card has no registration, Telegram pairing, version or unlink action.
 
 The [unconnected selection overlay](<./src/example - settings - gryphon/example - settings - gryphon - connection choice overlay - not connected.png>)
 lists ready adapters paired through Gryphon, or points the operator to
-`sudo updater tui` when none are available. Selecting an adapter applies its
+`sudo servitor tui` when none are available. Selecting an adapter applies its
 already verified Telegram account to this service without another code or
 confirmation step. One adapter is selected per service; other service bindings
 are independent. The
@@ -2782,7 +2782,7 @@ confirmation and removes this service's binding only; shared adapters and other
 services remain connected. The desktop overlay is about `760px` wide with a
 `55px` title row and approximately `52px` adapter rows; its list and detail panes
 stack on narrow screens. Adapter registration, `/link CODE`, and shared version
-management remain in Updater TUI.
+management remain in Servitor TUI.
 
 #### 10.5.6 Wyverne Connection
 
@@ -2814,7 +2814,7 @@ The [unconnected choice overlay](<./src/example - settings - wyvern/example - se
 lists only Adapters registered in Wyvern, granted to this client and compatible
 with the selected function's required capabilities. If the service has several
 functions, an explicit function selector scopes the list; changing one binding
-preserves the others. An empty list points the operator to `sudo updater tui`
+preserves the others. An empty list points the operator to `sudo servitor tui`
 for Adapter configuration or client enrollment. A formerly selected but
 unavailable choice may remain visible for context and cannot be applied. The
 [connected choice overlay](<./src/example - settings - wyvern/example - setting -wyvern - connection choice overlay - connected.png>)
@@ -2842,8 +2842,8 @@ the host-admin socket.
 This card and overlay are implemented in Laboratory and Mastermind. The former
 Gateway, Client connection, Allowed Adapter and Wyvern version groups and their
 installation, management and release-check buttons are absent. Shared Wyvern
-release checks and updates happen in Updater TUI without choosing a service;
-Updater reads Kernel Register through its own machine connection and uses the
+release checks and updates happen in Servitor TUI without choosing a service;
+Servitor reads Kernel Register through its own machine connection and uses the
 Wyvern URL saved in root TUI only when Kernel is unavailable. First installation
 needs no service choice; a consuming installer may ensure Wyvern and link its
 own client automatically. Consumer Settings only choose permitted Adapters and save
@@ -3057,7 +3057,7 @@ raster becomes a reusable product or content requirement.
 
 This is the browser update component for an application's own release. Its
 composition, controls and state transitions apply to that release flow. Shared
-Updater, Neptune, Gryphon and Wyvern release checks and installs use the host
+Servitor, Servitor Backup, Gryphon and Wyvern release checks and installs use the host
 TUI; their service cards do not open this dialog. The application name and
 installed/target versions are data; no product name, historical version, host,
 job ID or repository shown in a raster becomes part of this reusable contract.
@@ -3189,7 +3189,7 @@ recover status without moving keyboard focus on every poll.
 
 ![Updates card with discovery action](<./src/example - settings - updates/example - settings - updates - ok.png>)
 
-The current card shows the installed application version, local Updater and
+The current card shows the installed application version, local Servitor and
 Kernel Register reachability, and the application's **Check for updates**
 action. Activation opens the dialog and starts discovery once. It never
 installs a release. Shared-agent version controls are absent from this card.
