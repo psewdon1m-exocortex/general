@@ -44,13 +44,14 @@ GitHub releases verified at the start of the December 2026 integration work.
 | Kernel | kernel-v0.4.4 | No |
 | Laboratory | laboratory-v0.2.9 | No |
 | Saturn | saturn-v0.2.21 | No |
-| Servitor | servitor-v0.6.25 | No |
+| Servitor | servitor-v0.6.27 | No |
 | Volt | volt-v0.2.13 | No |
 | Window | window-v0.0.7 | No |
 | Wyvern | wyvern-v0.0.9 | No |
 
-The signed transition [Servitor 0.6.24](https://github.com/psewdon1m-exocortex/servitor/releases/tag/updater-v0.6.24)
-is available to installed selectors that only know the previous prefix.
+The replacement bridge for adopted installations is Servitor 0.6.26, which
+uses the legacy tag prefix. Its host preparation preserves the adopted systemd
+alias. The first canonical tag 0.6.25 was stopped before publication.
 Consumers qualify the exact tag, archive, signed manifest and deployment
 contract. Pin the verified tuple together. Building from main or observing a
 tag without an accepted published release does not establish compatibility.
