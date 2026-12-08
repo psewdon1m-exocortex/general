@@ -7,12 +7,12 @@ documentation. The source pinner uses exact tags and authenticated digests.
 ## Verified stable releases
 
 GitHub latest for the services was verified on 2026-12-08. This matrix is
-prepared for General `general-v0.0.8`.
+prepared for General `general-v0.0.9`.
 
 | Project | Verified stable/latest |
 | --- | --- |
 | Chronos | [`chronos-v0.2.12`](https://github.com/psewdon1m-exocortex/chronos/releases/tag/chronos-v0.2.12) |
-| General | [`general-v0.0.8`](https://github.com/psewdon1m-exocortex/general/releases/tag/general-v0.0.8) |
+| General | [`general-v0.0.9`](https://github.com/psewdon1m-exocortex/general/releases/tag/general-v0.0.9) |
 | Gryphon | [`gryphon-v0.1.10`](https://github.com/psewdon1m-exocortex/gryphon/releases/tag/gryphon-v0.1.10) |
 | Hyperion | [`hyperion-v0.3.0`](https://github.com/psewdon1m-exocortex/hyperion/releases/tag/hyperion-v0.3.0) |
 | Kernel | [`kernel-v0.4.6`](https://github.com/psewdon1m-exocortex/kernel/releases/tag/kernel-v0.4.6) |
@@ -28,16 +28,17 @@ prepared for General `general-v0.0.8`.
 - Servitor 0.6.28 is stable/latest. Its signed canonical AMD64 and ARM64
   packages and its compatibility archive were verified against the existing
   release key.
-- The current Chronos, Kernel, Laboratory, Volt, Window and Wyvern releases
-  pin `servitor-v0.6.28`. Their build inputs use exact signed manifests and
-  digests. Gryphon and the current Saturn candidate retain their qualified
-  `servitor-v0.6.27` input while their next releases are reviewed.
-  The signed [0.6.26 bridge](https://github.com/psewdon1m-exocortex/servitor/releases/tag/updater-v0.6.26)
+- Chronos, Kernel, Laboratory, Volt, Window and Wyvern currently ship with the
+  `servitor-v0.6.28` pin. Saturn 0.2.21 and Gryphon 0.1.12 use the same
+  commit-bound pin in their candidate source. Their published stable bundles
+  retain their original signed inputs. The signed [0.6.26 bridge](https://github.com/psewdon1m-exocortex/servitor/releases/tag/updater-v0.6.26)
   remains available to older selectors and preserves the adopted systemd alias.
-- Chronos and the current Saturn candidate use the qualified Gryphon 0.1.10
-  archive. Laboratory uses the qualified Wyvern 0.0.10 manifest. The current
-  Saturn acceptance run is bound to Kernel 0.4.5 and Volt 0.2.14. A Saturn
-  candidate must test any pin change to Kernel 0.4.6 or Volt 0.2.15 anew.
+- Chronos and the Saturn 0.2.21 candidate consume the published Gryphon 0.1.10
+  archive. Laboratory uses the qualified Wyvern 0.0.10 manifest. The Saturn
+  candidate pins Kernel 0.4.6 and Volt 0.2.15. The exact Kernel Register and
+  Volt Settings contract tests passed. Gryphon 0.1.12 retained its registration
+  on an isolated host with Servitor 0.6.28, Kernel 0.4.0 and Volt 0.2.12.
+  The latter two versions describe that fixture.
 - Keep the Windows sync and Linux backup identities distinct. Installed
   Saturn connections keep their existing registrations. Compatibility unit
   aliases and signed historical packages remain available to older installs.
@@ -50,8 +51,8 @@ prepared for General `general-v0.0.8`.
 
 | Candidate | Missing release evidence |
 | --- | --- |
-| Gryphon 0.1.11 | Current Part 12 evidence is incomplete. The exact AMD64 registration and native ARM64 runtime have been verified. |
-| Hyperion 0.3.1 | Interactive GUI and full installed self-update acceptance, plus the protected publisher. Native MSI install, migration and rollback passed. The signed portable helper applied 0.3.1 and recorded healthy. |
-| Saturn 0.2.21 | Source-bound Package 8, exact release image acceptance and stable publisher checks. File integrity and replay passed. Linux small-file throughput reached 34.08 files/s against the 50 files/s criterion. |
+| Gryphon 0.1.12 | Exact source, AMD64 existing-registration and native ARM64 checks passed. Part 12 is open for this source and these assets. The earlier 0.1.11 tag stays on its original commit. |
+| Hyperion 0.3.1 | The signed portable update reached healthy and preserved its profiles. Clean Windows MSI acceptance and the protected publisher remain open. |
+| Saturn 0.2.21 | Source-bound Package 8, exact release image acceptance and stable publisher checks. File integrity and replay passed. A paired Linux run reached 33.11 files/s on 0.2.21 and 33.24 on stable 0.2.20 against the 50 files/s criterion. Canonical worker startup passed in isolation. The current Saturn clean installer still supplies the compatible legacy worker package. |
 
 Published release state and deployment state are tracked independently.
