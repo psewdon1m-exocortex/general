@@ -37,7 +37,7 @@ version records.
   Window's supported minimum remains 0.6.17. The
   [0.6.26 bridge](https://github.com/psewdon1m-exocortex/servitor/releases/tag/updater-v0.6.26)
   and other older signed archives remain available for their installed clients.
-- Chronos 0.2.16 and both Saturn candidates pin the signed Gryphon 0.1.13
+- Chronos 0.2.16 and the Saturn 0.2.22 candidate pin the signed Gryphon 0.1.13
   archive. Wyvern 0.0.13 qualified against exact Kernel 0.4.9, Volt 0.2.18,
   Laboratory 0.2.14 and reviewed Mastermind sources. Laboratory 0.2.16
   verifies the same signed Wyvern release as a downstream consumer.
@@ -60,5 +60,4 @@ version records.
 
 | Candidate | Missing release evidence |
 | --- | --- |
-| Saturn 0.2.21 | Source CI passed with 2,094 checks and 101 reviewed conditional cases. The tagged workflow is qualifying its exact OCI and signed bundle. |
-| Saturn 0.2.22 | The operator naming follow-up passed 20 targeted API tests. Source CI and qualification against the exact Kernel 0.4.10 and Volt 0.2.19 inputs are running. |
+| Saturn 0.2.22 | Source CI passed with 2,095 checks and 101 reviewed conditional cases. The tagged workflow is qualifying the exact OCI and signed bundle with Kernel 0.4.10 and Volt 0.2.19. |
