@@ -6,7 +6,7 @@ documentation. Release inputs use exact tags, source revisions and authenticated
 
 ## Verified stable releases
 
-GitHub latest was verified on 2026-12-08 for the General `general-v0.0.13`
+GitHub latest was verified on 2026-12-08 for the coordinated Exocortex
 publication. These tags describe published releases. Deployments have their own
 version records.
 
@@ -15,7 +15,7 @@ version records.
 | Chronos | [`chronos-v0.2.16`](https://github.com/psewdon1m-exocortex/chronos/releases/tag/chronos-v0.2.16) |
 | General | [`general-v0.0.13`](https://github.com/psewdon1m-exocortex/general/releases/tag/general-v0.0.13) |
 | Gryphon | [`gryphon-v0.1.13`](https://github.com/psewdon1m-exocortex/gryphon/releases/tag/gryphon-v0.1.13) |
-| Hyperion | [`hyperion-v0.3.0`](https://github.com/psewdon1m-exocortex/hyperion/releases/tag/hyperion-v0.3.0) |
+| Hyperion | [`hyperion-v0.3.1`](https://github.com/psewdon1m-exocortex/hyperion/releases/tag/hyperion-v0.3.1) |
 | Kernel | [`kernel-v0.4.9`](https://github.com/psewdon1m-exocortex/kernel/releases/tag/kernel-v0.4.9) |
 | Laboratory | [`laboratory-v0.2.15`](https://github.com/psewdon1m-exocortex/laboratory/releases/tag/laboratory-v0.2.15) |
 | Saturn | [`saturn-v0.2.20`](https://github.com/psewdon1m-exocortex/saturn/releases/tag/saturn-v0.2.20) |
@@ -48,7 +48,8 @@ version records.
 - The Saturn 0.2.21 candidate pins Servitor 0.6.31 and Gryphon 0.1.13. Its
   release contracts reference Kernel 0.4.9 and Volt 0.2.18. Isolated package
   assembly verified the signed helper bytes and the bundle size limit. Saturn
-  stable remains 0.2.20 while Package 8 qualification is open.
+  stable remains 0.2.20 during the final CI and exact signed OCI qualification.
+- Hyperion 0.3.1 qualifies against Kernel 0.4.9. The signed MSI and portable ZIP share the exact executable. Native qualification covered first install, both update paths, rollback package retention and migration of 12 Windows test profiles from the signed Neptune 0.2.5 bridge.
 - Keep Windows sync and Linux backup identities distinct. Existing Saturn
   registrations, previous signed package identities and compatibility unit
   names remain valid during the transition. General release gates use the
@@ -60,5 +61,4 @@ version records.
 
 | Candidate | Missing release evidence |
 | --- | --- |
-| Hyperion 0.3.1 | The signed portable update preserved profiles. Installed MSI acceptance requires a clean Windows fixture with the approved signing trust, followed by the protected publisher. Register compatibility was also confirmed against Kernel 0.4.9. |
-| Saturn 0.2.21 | Source-bound Package 8 and exact final signed OCI acceptance remain open. A completed Stage 13 recorded 2,093 passes and 101 conditional cases. Separate evidence covers 93 cases with verified source hashes. A paired full-schema run exceeded 50 files/s, reaching 73.51 for the candidate and 72.84 for stable 0.2.20. |
+| Saturn 0.2.21 | The source-bound Package 8 review binds all 101 conditional cases and 35 changed runtime inputs. Stage 13 recorded 2,094 passes. A Windows release build processed 53.02 files/s and verified 1,040 files after restart. Current-source CI and exact final signed OCI acceptance are pending. |
