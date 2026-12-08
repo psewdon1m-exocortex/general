@@ -762,11 +762,11 @@ explicit restore, not to every restart.
 
 Every consumed shared component, including the update helper itself, uses
 the same exact-version selection, durable job and error/reconnection semantics.
-The root TUI provides Servitor check/self-update and Neptune/Gryphon/Wyvern
-install/check/update without a registered application. The service Settings
-pages do not expose shared-component release controls. Servitor, Neptune,
-Gryphon and Wyvern service APIs reject release checks and updates in favor
-of the root TUI.
+The root TUI provides Servitor check/self-update and Gryphon/Wyvern
+install/check/update without a registered application. The integrated backup
+worker follows the qualified Servitor package lifecycle. Service Settings
+provide only application release controls. Shared-component release operations
+belong to the root TUI.
 
 Host component updates have no application ZIP creation/download, saved-copy
 acknowledgement or backup receipt. The root TUI names the component, exact

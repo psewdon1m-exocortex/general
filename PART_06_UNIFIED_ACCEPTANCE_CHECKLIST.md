@@ -63,7 +63,7 @@ reporting and decision protocol in [Part 00](./PART_00_SYSTEM_UNIFICATION_SPECIF
       unavailable to the service count as occupied/unavailable.
 - [ ] Dashboard Uptime is derived from the monotonic lifetime of the current
       operator-facing service/API process, resets when that instance restarts
-      and is proven not to expose host, proxy, database or Updater uptime.
+      and is proven not to expose host, proxy, database or Servitor uptime.
 - [ ] Every service Settings view includes Appearance, Security, Backup, Updates
       and Logs, uses immediate committed-control persistence except accent, and
       has no page-level Save button.
@@ -140,9 +140,9 @@ reporting and decision protocol in [Part 00](./PART_00_SYSTEM_UNIFICATION_SPECIF
       Written corrections to illustrative labels/data take precedence.
 - [ ] Every applicable interface and embedded guide uses the canonical
       Gryphon Connection title. Unused integrations have no dummy ready card.
-- [ ] Neptune Initialize actions use Part 01 section 10.9's common overlay
+- [ ] Servitor Backup initialization actions use Part 01 section 10.9's common overlay
       family. Gryphon and Wyvern card controls direct the operator to
-      `sudo updater tui` and make no lifecycle request. All necessary
+      `sudo servitor tui` and make no lifecycle request. All necessary
       controls remain usable on narrow screens, at 200% zoom and by keyboard.
 - [ ] Applicable application and consumed-component update dialogs match all six embedded
       Part 01 section 10.8 examples: measured dimensions, font roles, colors,
@@ -184,7 +184,7 @@ reporting and decision protocol in [Part 00](./PART_00_SYSTEM_UNIFICATION_SPECIF
       custom overlay around the native picker and validates before mutation.
 - [ ] External decryption-key recovery is documented and tested.
 - [ ] A real round-trip and a failed-restore rollback test pass.
-- [ ] Each service's Backup card owns manual ZIP download/restore, Neptune
+- [ ] Each service's Backup card owns manual ZIP download/restore, Servitor Backup
       initialization and its own automatic enabled/interval policy. It has no
       manual remote-run control; service-facing APIs reject new manual runs.
       The central panel exposes observation and authorized fleet/identity
@@ -265,11 +265,12 @@ Record behavior for every declared archive, mirror or folder pipeline.
 - [ ] Compose or system-service configuration validates before mutation.
 - [ ] Health checks gate success and diagnostics remain bounded.
 - [ ] Existing installations use update/repair, not destructive re-bootstrap.
-- [ ] On a clean Linux host, exact-version bootstrap installs Updater alone;
-      each Neptune/Gryphon/Wyvern bootstrap ensures that same Updater and only
-      its own healthy local daemon, without Kernel or another agent.
-- [ ] Root TUI works with zero registered heads: Updater check/self-update and
-      agent install/check/update each use Updater's own Kernel connection first
+- [ ] On a clean Linux host, the exact Servitor bootstrap prepares the host
+      agent and its packaged backup worker. Gryphon and Wyvern bootstraps
+      ensure their declared Servitor dependency and own runtime. Test local
+      installation before external enrollment.
+- [ ] Root TUI works with zero registered heads: Servitor check/self-update and
+      agent install/check/update use Servitor's own Kernel connection first
       or that component's saved TUI URL when Kernel is unavailable.
 - [ ] A reachable invalid/conflicting Kernel source, bad manifest/signature/
       digest or failed health stops without trying another source.
@@ -296,7 +297,7 @@ Record behavior for every declared archive, mirror or folder pipeline.
 ### 38.1 Shared-Agent Initialization Acceptance
 
 Use the [Initialize workflow](./PART_10_SERVICE_AGENTS_UI_AND_OPERATOR_WORKFLOWS.md#8-initialize-overlay-workflow)
-for applicable Neptune integrations. Gryphon and Wyvern service cards direct
+for applicable Servitor Backup integrations. Gryphon and Wyvern service cards direct
 the operator to the root TUI for host repair and do not submit interactive
 host-wide installation. New consuming installers ensure their local agents.
 
@@ -383,7 +384,7 @@ host-wide installation. New consuming installers ensure their local agents.
 ### 39.1 Universal Update Workflow Acceptance
 
 This matrix applies to every current/future application and the root TUI for
-shared host components. Updater, Neptune, Gryphon and Wyvern use the root TUI
+shared host components. Servitor, Gryphon and Wyvern use the root TUI
 for discovery and installation; their service Settings cards have no update
 operation. Use the authoritative
 [visual ledger and embedded examples](./PART_01_INTERFACE_AND_INTERACTION_UNIFICATION.md#108-update-dialog-templates),
@@ -406,7 +407,7 @@ that an arbitrary existing implementation has passed.
       component and same-version replacement. The helper independently verifies
       the signed manifest and actual artifact bytes before mutation.
 - [ ] Shared-component Settings controls and service-token update routes cannot
-      start Updater, Neptune, Gryphon or Wyvern check/install. Status groups
+      start Servitor, Gryphon or Wyvern check/install. Status groups
       direct the operator to the root TUI. Application and component versions
       remain distinct; unused components receive no fabricated ready card.
 - [ ] Application Install opens the mandatory full-ZIP warning. Cancel/Close
@@ -496,7 +497,7 @@ that an arbitrary existing implementation has passed.
       without service selection in the root TUI; browser-initiated host-wide
       lifecycle/update requests are denied. A privileged consuming installer
       has only the separate, allow-listed initial dependency-ensure operation.
-- [ ] Wyvern enrollment accepts only Updater's instance/host-scoped machine
+- [ ] Wyvern enrollment accepts only Servitor's instance/host-scoped machine
       right. Operator cookie/Access Key, an unscoped legacy service token and
       another instance's credential fail; retry does not rotate existing
       `manager/runtime` identities or create duplicate client links.

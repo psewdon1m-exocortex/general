@@ -1117,7 +1117,7 @@ and the same adapter can be selected again to restore a revoked service binding.
 Adapter registration, the one-time Telegram `/link CODE` pairing, and shared
 Gryphon version checks/updates use `sudo servitor tui`; these controls are
 absent from service Settings. The service card never issues another `/link`.
-Neptune retains its scoped Initialize workflow. The `Wyverne Connection` card
+Servitor Backup retains its scoped initialization. The Wyvern connection card
 in Laboratory and Mastermind now shows one Adapter-binding group with local
 gateway and active-Adapter status, a safe active name and one link/change action.
 The action opens this service's Adapter-choice overlay. Wyvern installation,
@@ -1144,8 +1144,8 @@ publication information, release notes, compatibility and backup readiness,
 then exposes the explicit update-initiation button. Merely discovering a
 release never starts installation. Detailed trust, rollback and machine-state
 requirements are defined in [Part 05](./PART_05_CI_RELEASES_AND_LOCAL_UPDATES.md).
-The application update path uses the browser overlay. Servitor, Neptune,
-Gryphon and Wyvern release checks and installs run only in `sudo servitor tui`
+The application update path uses the browser overlay. Servitor, Gryphon and
+Wyvern release checks and installs run only in `sudo servitor tui`
 on the host; service Settings provide no update action for these shared
 components.
 
@@ -2692,7 +2692,7 @@ title accent consistently.
 
 Use the reference layout while retaining each service's actual snapshot scope,
 restore flow and theme. Laboratory retains its original editorial palette.
-The card has no manual Saturn transfer or Neptune update action.
+The card owns the backup schedule. The root TUI owns Servitor release operations.
 
 Groups appear in this order:
 
@@ -2705,7 +2705,7 @@ Groups appear in this order:
    opening the restore overlay and native picker. The reference labels this
    group `System snapshot`; the service card names the restore action explicitly.
 
-The connected state shows a red `Unlink Neptune agent` button. Confirmation
+The connected state shows a red `Disconnect backup worker` button. Confirmation
 starts a service-scoped Servitor job: the backup worker stops new archive and mirror work,
 waits for accepted transfers, asks Saturn to revoke that service's producer,
 mirror and reader credentials, then removes only that service's registration.
@@ -2733,7 +2733,7 @@ Automatic backup is initially off for a genuinely new profile; imported
 profiles preserve their actual values. Enabling or changing interval does not
 start a backup immediately. Show desired/applied policy, next run, last success and
 current job/error near the controls without exposing credentials. Central
-storage no longer owns editable schedule controls. Neptune release checks and
+storage no longer owns editable schedule controls. Servitor release checks and
 updates are available only through `sudo servitor tui` on the host. Semantics and handover are
 in [Part 10 section 2](./PART_10_SERVICE_AGENTS_UI_AND_OPERATOR_WORKFLOWS.md#2-backup-and-neptune-panel).
 
