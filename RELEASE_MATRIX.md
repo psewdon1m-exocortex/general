@@ -6,62 +6,59 @@ documentation. Release inputs use exact tags, source revisions and authenticated
 
 ## Verified stable releases
 
-GitHub latest for the services was verified on 2026-12-08. This matrix is
-prepared for General `general-v0.0.12`.
+GitHub latest was verified on 2026-12-08 for the General `general-v0.0.13`
+publication. These tags describe published releases. Deployments have their own
+version records.
 
 | Project | Verified stable/latest |
 | --- | --- |
-| Chronos | [`chronos-v0.2.14`](https://github.com/psewdon1m-exocortex/chronos/releases/tag/chronos-v0.2.14) |
-| General | [`general-v0.0.12`](https://github.com/psewdon1m-exocortex/general/releases/tag/general-v0.0.12) |
-| Gryphon | [`gryphon-v0.1.10`](https://github.com/psewdon1m-exocortex/gryphon/releases/tag/gryphon-v0.1.10) |
+| Chronos | [`chronos-v0.2.16`](https://github.com/psewdon1m-exocortex/chronos/releases/tag/chronos-v0.2.16) |
+| General | [`general-v0.0.13`](https://github.com/psewdon1m-exocortex/general/releases/tag/general-v0.0.13) |
+| Gryphon | [`gryphon-v0.1.13`](https://github.com/psewdon1m-exocortex/gryphon/releases/tag/gryphon-v0.1.13) |
 | Hyperion | [`hyperion-v0.3.0`](https://github.com/psewdon1m-exocortex/hyperion/releases/tag/hyperion-v0.3.0) |
-| Kernel | [`kernel-v0.4.8`](https://github.com/psewdon1m-exocortex/kernel/releases/tag/kernel-v0.4.8) |
-| Laboratory | [`laboratory-v0.2.14`](https://github.com/psewdon1m-exocortex/laboratory/releases/tag/laboratory-v0.2.14) |
+| Kernel | [`kernel-v0.4.9`](https://github.com/psewdon1m-exocortex/kernel/releases/tag/kernel-v0.4.9) |
+| Laboratory | [`laboratory-v0.2.15`](https://github.com/psewdon1m-exocortex/laboratory/releases/tag/laboratory-v0.2.15) |
 | Saturn | [`saturn-v0.2.20`](https://github.com/psewdon1m-exocortex/saturn/releases/tag/saturn-v0.2.20) |
-| Servitor | [`servitor-v0.6.30`](https://github.com/psewdon1m-exocortex/servitor/releases/tag/servitor-v0.6.30) |
-| Volt | [`volt-v0.2.17`](https://github.com/psewdon1m-exocortex/volt/releases/tag/volt-v0.2.17) |
-| Window | [`window-v0.0.10`](https://github.com/psewdon1m-exocortex/window/releases/tag/window-v0.0.10) |
-| Wyvern | [`wyvern-v0.0.12`](https://github.com/psewdon1m-exocortex/wyvern/releases/tag/wyvern-v0.0.12) |
+| Servitor | [`servitor-v0.6.31`](https://github.com/psewdon1m-exocortex/servitor/releases/tag/servitor-v0.6.31) |
+| Volt | [`volt-v0.2.18`](https://github.com/psewdon1m-exocortex/volt/releases/tag/volt-v0.2.18) |
+| Window | [`window-v0.0.11`](https://github.com/psewdon1m-exocortex/window/releases/tag/window-v0.0.11) |
+| Wyvern | [`wyvern-v0.0.13`](https://github.com/psewdon1m-exocortex/wyvern/releases/tag/wyvern-v0.0.13) |
 
 ## Release requirements
 
-- Servitor 0.6.30 includes independently verified signed AMD64 and ARM64
-  packages and a compatibility installer. The canonical worker can be installed
-  on a prepared clean host. `servitor backup upgrade --payload` advances an
-  installed worker from a signed bundle, preserves its Saturn client identity,
-  and restores the previous executable and systemd unit if the running version
-  or identity differs. The host CLI update and worker upgrade are separate.
-- Stable Chronos, Kernel, Laboratory and Volt include the same signed
-  Servitor 0.6.30 backup worker. Window and Wyvern pin Servitor 0.6.30.
-  Window supports Servitor 0.6.17 and later. Older signed packages, including
-  the [0.6.26 bridge](https://github.com/psewdon1m-exocortex/servitor/releases/tag/updater-v0.6.26),
-  remain available for their installed consumers.
-- Chronos 0.2.14 and the Saturn 0.2.21 candidate use the signed Gryphon 0.1.10
-  archive. Laboratory 0.2.14 uses the signed Wyvern 0.0.12 release. Wyvern fixed
-  its qualification inputs to the exact Kernel 0.4.8, Volt 0.2.17, Laboratory
-  0.2.13 and reviewed Mastermind source revisions. Laboratory 0.2.14 then
-  qualified the new Wyvern as a consumer.
-- The Saturn candidate pins Servitor 0.6.30, Kernel 0.4.8 and Volt 0.2.17.
-  Isolated runs verified the signed bundle, Kernel Register and Settings
-  contracts against those inputs. The published Saturn channel remains 0.2.20.
-- The unsigned Gryphon 0.1.12 review candidate used an exact Servitor 0.6.29
-  pin for its native upgrade and rollback, retaining the existing registration.
-  Its native ARM64 and isolated Docker checks also passed. Promotion depends
-  on evidence for the final pinned source revision and exact assets. The 0.6.30
-  pin is prepared on a separate qualification branch.
+- Servitor 0.6.31 provides signed AMD64 and ARM64 packages and a compatibility
+  installer. The canonical worker can start on a prepared clean host.
+  `servitor backup upgrade --payload` advances an installed worker from a
+  verified bundle, retains its Saturn client identity and restores the
+  previous executable and systemd unit if the running version or identity
+  differs. The host CLI and the backup worker are upgraded separately.
+- Chronos, Kernel, Laboratory and Volt package the signed Servitor 0.6.31
+  backup worker. Gryphon, Window and Wyvern qualify against Servitor 0.6.31.
+  Window's supported minimum remains 0.6.17. The
+  [0.6.26 bridge](https://github.com/psewdon1m-exocortex/servitor/releases/tag/updater-v0.6.26)
+  and other older signed archives remain available for their installed clients.
+- Chronos 0.2.16 and the Saturn 0.2.21 candidate pin the signed Gryphon 0.1.13
+  archive. Laboratory 0.2.15 pins the signed Wyvern 0.0.13 manifest. Wyvern
+  0.0.13 qualified against exact Kernel 0.4.9, Volt 0.2.18, Laboratory 0.2.14
+  and reviewed Mastermind sources. Laboratory 0.2.15 then verified the new
+  Wyvern release as a downstream consumer.
+- Gryphon 0.1.13 passed native AMD64 registration and rollback, native ARM64
+  runtime checks, consumer restart continuity and recovery of the scoped archive.
+  The publisher verified both signed architectures and the public Part 12 report.
+- The Saturn 0.2.21 candidate pins Servitor 0.6.31 and Gryphon 0.1.13. Its
+  release contracts reference Kernel 0.4.9 and Volt 0.2.18. Isolated package
+  assembly verified the signed helper bytes and the bundle size limit. Saturn
+  stable remains 0.2.20 while Package 8 qualification is open.
 - Keep Windows sync and Linux backup identities distinct. Existing Saturn
   registrations, previous signed package identities and compatibility unit
-  names remain valid throughout the transition. General release gates use
-  the reviewed source commit and catalog digest.
-- Kernel, Volt, Chronos and Laboratory recover pending browser enrollment
+  names remain valid during the transition. General release gates use the
+  reviewed source commit and catalog digest.
+- Kernel, Volt, Chronos and Laboratory restore pending browser enrollment
   hints with the same request ID.
 
 ## Candidates awaiting release acceptance
 
 | Candidate | Missing release evidence |
 | --- | --- |
-| Gryphon 0.1.12 | Candidate-specific Part 12 qualification has 56 unresolved checks. Existing-registration AMD64, native ARM64 and isolated container checks passed within their recorded scopes. |
-| Hyperion 0.3.1 | Signed portable update preserved profiles. Installed MSI acceptance requires a clean Windows fixture with trusted signing, followed by the protected publisher. The current candidate pins the Kernel 0.4.8 contract. |
-| Saturn 0.2.21 | Source-bound Package 8 and exact final OCI acceptance remain open. The paired Linux run on candidate `ee9bc65` reached 20.28 files/s, and stable 0.2.20 reached 20.32 against the 50 files/s criterion. File integrity and replay passed. |
-
-Published release state and deployment state are tracked independently.
+| Hyperion 0.3.1 | The signed portable update preserved profiles. Installed MSI acceptance requires a clean Windows fixture with the approved signing trust, followed by the protected publisher. Register compatibility was also confirmed against Kernel 0.4.9. |
+| Saturn 0.2.21 | Source-bound Package 8 and exact final signed OCI acceptance remain open. A completed Stage 13 recorded 2,093 passes and 101 conditional cases. Separate evidence covers 93 cases with verified source hashes. A paired full-schema run exceeded 50 files/s, reaching 73.51 for the candidate and 72.84 for stable 0.2.20. |
